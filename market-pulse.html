@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Market Pulse — AI 市场观察台 v0.2</title>
+<style>
+  /* =========================================================
+     Inherit market-flow palette + typography
+     ========================================================= */
+  :root {
+    --bg-0: #07090c;
+    --bg-1: #0d1117;
+    --bg-2: #131922;
+    --bg-3: #1a2230;
+    --bg-4: #202a3a;
+    --line: #1f2835;
+    --line-2: #2a3548;
+
+    --text:   #e8edf5;
+    --text-2: #93a1b8;
+    --text-3: #5a6680;
+    --text-4: #3a4458;
+
+    --signal: #5ee9b5;
+    --signal-dim: rgba(94,233,181,.12);
+    --bull:   #3ddc97;
+    --bear:   #ff5c7a;
+    --warn:   #ffb547;
+    --info:   #7aa2ff;
+    --violet: #b58aff;
+
+    /* sector palette — distinct but desaturated for dark */
+    --sec-meme:  #ffb547;
+    --sec-ai:    #b58aff;
+    --sec-depin: #7aa2ff;
+    --sec-l1:    #5ee9b5;
+    --sec-l2:    #6dd6ff;
+    --sec-defi:  #ff8aa8;
+    --sec-game:  #6b7689;
+
+    --mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -200px, #0e1726 0%, var(--bg-0) 65%);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* =========================================================
+     Stage / phone shell — copied from market-flow
+     ========================================================= */
+  .stage {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+  }
+  .stage-header {
+    color: var(--text-3);
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono);
+  }
+  .stage-header .dot {
+    width: 6px; height: 6px;
+    background: var(--signal);
+    border-radius: 50%;
+    box-shadow: 0 0 14px var(--signal);
+    animation: heartbeat 2.8s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { opacity: .55; transform: scale(.85); }
+    14%      { opacity: 1;   transform: scale(1.15); }
+    28%      { opacity: .7;  transform: scale(.95); }
+    42%      { opacity: 1;   transform: scale(1.1); }
+    56%      { opacity: .55; transform: scale(.85); }
+  }
+
+  .frame-row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .frame-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .frame-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .2em;
+    color: var(--text-3);
+    text-transform: uppercase;
+  }
+
+  .phone {
+    width: 390px; height: 844px;
+    background: var(--bg-1);
+    border-radius: 44px;
+    border: 1px solid #20283a;
+    box-shadow:
+      0 0 0 8px #050709,
+      0 0 0 9px #1a2230,
+      0 50px 100px rgba(0, 0, 0, .55),
+      inset 0 0 80px rgba(94, 233, 181, .03);
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+
+  .statusbar {
+    height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px;
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+  }
+  .statusbar .right { display: flex; gap: 6px; align-items: center; }
+  .notch {
+    position: absolute;
+    top: 11px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 28px;
+    background: #000; border-radius: 20px;
+    z-index: 6;
+  }
+
+  /* =========================================================
+     Global pulse bar (87 BPM ECG) — vertical "breathing"
+     ========================================================= */
+  .pulse-bar {
+    flex-shrink: 0;
+    padding: 4px 20px 10px;
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-3);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .pulse-wave {
+    flex: 1;
+    height: 18px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    background: linear-gradient(90deg, transparent, rgba(94,233,181,.04), transparent);
+  }
+  .pulse-wave svg { display: block; width: 100%; height: 100%; }
+  .pulse-wave .wave-line {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 1.2;
+    opacity: .85;
+    filter: drop-shadow(0 0 3px rgba(94,233,181,.6));
+  }
+  .pulse-bpm { color: var(--signal); font-weight: 600; }
+  .pulse-narrative {
+    font-family: -apple-system, system-ui, sans-serif;
+    color: var(--text-2);
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 11px;
+    flex: 1;
+    text-align: right;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* =========================================================
+     App bar
+     ========================================================= */
+  .appbar {
+    padding: 4px 20px 14px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .appbar h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--text);
+  }
+  .appbar .sub {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 3px;
+    font-family: var(--mono);
+    letter-spacing: .04em;
+  }
+  .appbar .ctrl { display: flex; gap: 6px; }
+  .ctrl-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    color: var(--text-2);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer;
+  }
+  .ctrl-btn.on {
+    background: var(--signal-dim);
+    border-color: rgba(94,233,181,.4);
+    color: var(--signal);
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 110px;
+    scrollbar-width: none;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* =========================================================
+     Section header — the rhythmic divider that organizes the feed
+     ========================================================= */
+  .sec-h {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 22px 4px 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .22em;
+    color: var(--text-3);
+    text-transform: uppercase;
+  }
+  .sec-h .sec-h-l { display: flex; align-items: baseline; gap: 8px; }
+  .sec-h .num { color: var(--signal); font-weight: 600; }
+  .sec-h .sec-h-r { color: var(--text-4); font-size: 9px; }
+  .sec-h .more { color: var(--text-3); cursor: pointer; }
+
+  /* =========================================================
+     1) Hero thesis card — "今天市场最重要的事"
+     ========================================================= */
+  .thesis {
+    margin: 6px 4px 4px;
+    padding: 16px 16px 14px;
+    border-radius: 16px;
+    background:
+      linear-gradient(135deg, rgba(94,233,181,.07), rgba(122,162,255,.04) 60%, transparent),
+      var(--bg-2);
+    border: 1px solid rgba(94,233,181,.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .thesis::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(400px 80px at 0% 0%, rgba(94,233,181,.18), transparent 70%);
+    pointer-events: none;
+  }
+  .thesis-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .22em;
+    color: var(--signal);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .thesis-tag .dt {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 10px var(--signal);
+  }
+  .thesis-tag .ts { color: var(--text-4); margin-left: auto; letter-spacing: .12em; }
+  .thesis-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+    letter-spacing: -.005em;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .thesis-body {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.55;
+    position: relative;
+  }
+  .thesis-body .em { color: var(--text); font-weight: 600; }
+  .thesis-body .up { color: var(--bull); font-weight: 600; }
+  .thesis-body .dn { color: var(--bear); font-weight: 600; }
+  .thesis-body .hl { color: var(--signal); font-weight: 600; }
+  .thesis-foot {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(255,255,255,.05);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    position: relative;
+  }
+  .conf { display: flex; align-items: center; gap: 7px; }
+  .conf-bar { display: inline-flex; gap: 2px; }
+  .conf-bar i {
+    width: 11px; height: 4px;
+    background: var(--line-2); border-radius: 1px;
+  }
+  .conf-bar i.on { background: var(--signal); box-shadow: 0 0 6px rgba(94,233,181,.5); }
+  .thesis-foot .more { color: var(--signal); cursor: pointer; }
+
+  /* =========================================================
+     2) Rotation strip — sector ranking with sparkline + bar
+     ========================================================= */
+  .rot-card {
+    margin: 0 4px;
+    padding: 12px 12px 10px;
+    border-radius: 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+  }
+  .rot-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 64px 56px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .rot-row + .rot-row { border-top: 1px dashed rgba(255,255,255,.04); }
+  .rot-row:hover { background: rgba(255,255,255,.015); }
+  .rot-name {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.005em;
+  }
+  .rot-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .rot-spark { height: 22px; position: relative; }
+  .rot-spark svg { display: block; width: 100%; height: 100%; }
+  .rot-bar {
+    height: 6px;
+    background: rgba(255,255,255,.05);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .rot-bar i {
+    position: absolute; top: 0; bottom: 0;
+    left: 50%;
+    border-radius: 3px;
+  }
+  .rot-bar.up i { background: linear-gradient(90deg, rgba(61,220,151,.4), var(--bull)); }
+  .rot-bar.dn i { background: linear-gradient(90deg, var(--bear), rgba(255,92,122,.4)); }
+  .rot-pct {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+  .rot-pct.up { color: var(--bull); }
+  .rot-pct.dn { color: var(--bear); }
+  .rot-pct.flat { color: var(--text-3); }
+
+  .rot-foot {
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255,255,255,.04);
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .rot-foot .em { color: var(--text); font-weight: 600; }
+
+  /* =========================================================
+     3) Cluster cards — co-moving symbols ("联动")
+     ========================================================= */
+  .cluster {
+    margin: 0 4px 10px;
+    padding: 13px 14px 12px;
+    border-radius: 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    position: relative;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s;
+  }
+  .cluster:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .cluster::before {
+    content: ''; position: absolute;
+    left: 0; top: 12px; bottom: 12px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--bull);
+  }
+  .cluster.dn::before { background: var(--bear); }
+  .cluster.violet::before { background: var(--violet); }
+  .cluster-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .cluster-name {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cluster-count {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.04);
+  }
+  .cluster-leader {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .leader-px {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .leader-px.up { color: var(--bull); }
+  .leader-px.dn { color: var(--bear); }
+  .leader-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .14em;
+    color: var(--text-3);
+    text-transform: uppercase;
+  }
+  .cluster-followers {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    margin-bottom: 8px;
+  }
+  .fol {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .fol .fp { font-weight: 600; color: var(--text); font-size: 11px; }
+  .fol .fc {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--bull);
+  }
+  .fol .fc.dn { color: var(--bear); }
+  .cluster-obs {
+    font-size: 12px; color: var(--text-2);
+    line-height: 1.5;
+  }
+  .cluster-obs .em { color: var(--text); font-weight: 600; }
+  .cluster-obs .hl { color: var(--signal); font-weight: 600; }
+
+  /* sym logo — small disc */
+  .sym-logo {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    color: #07090c;
+    flex-shrink: 0;
+    letter-spacing: -.01em;
+    font-family: var(--mono);
+  }
+  .sym-logo.sol  { background: linear-gradient(135deg,#9945ff,#14f195); color: #fff; }
+  .sym-logo.btc  { background: linear-gradient(135deg,#f7931a,#ffb347); color: #fff; }
+  .sym-logo.eth  { background: linear-gradient(135deg,#7d6ef7,#a3a8f7); color: #fff; }
+  .sym-logo.tao  { background: linear-gradient(135deg,#2bdfb1,#20a48f); color: #07090c; }
+  .sym-logo.wif  { background: linear-gradient(135deg,#ffb547,#ff7f50); color: #07090c; }
+  .sym-logo.arb  { background: linear-gradient(135deg,#28a0f0,#1d4ed8); color: #fff; }
+  .sym-logo.pepe { background: linear-gradient(135deg,#5fbd60,#3a8e3b); color: #07090c; }
+  .sym-logo.ton  { background: linear-gradient(135deg,#3aacf0,#0098EA); color: #fff; }
+  .sym-logo.apt  { background: linear-gradient(135deg,#a8a8a8,#444); color: #fff; }
+  .sym-logo.sui  { background: linear-gradient(135deg,#6fbcf0,#3776c2); color: #fff; }
+  .sym-logo.sec  { background: linear-gradient(135deg,#5ee9b5,#3a8a78); color: #07090c; }
+  .sym-logo.macro{ background: linear-gradient(135deg,#7aa2ff,#445b9c); color: #fff; }
+  .sym-logo.meme { background: linear-gradient(135deg,#ffb547,#db5a8b); color: #fff; }
+  .sym-logo.ai   { background: linear-gradient(135deg,#b58aff,#7d4dff); color: #fff; }
+  .sym-logo.defi { background: linear-gradient(135deg,#ff8aa8,#c64a6c); color: #fff; }
+
+  /* =========================================================
+     4) Anomaly cards — 5 signal types ("异动")
+     ========================================================= */
+  .lens-row {
+    display: flex; gap: 6px;
+    overflow-x: auto;
+    padding: 2px 4px 6px;
+    scrollbar-width: none;
+  }
+  .lens-row::-webkit-scrollbar { display: none; }
+  .lens {
+    flex-shrink: 0;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 13px;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    color: var(--text-2);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .lens.on {
+    background: var(--signal-dim);
+    border-color: rgba(94,233,181,.4);
+    color: var(--signal);
+  }
+  .lens .ld {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: currentColor;
+  }
+
+  .anom {
+    margin: 0 4px 8px;
+    padding: 12px 13px 11px;
+    border-radius: 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .anom:hover { border-color: var(--line-2); background: rgba(255,255,255,.012); }
+  .anom .left { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .anom-mid { min-width: 0; }
+  .anom-name {
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 4px;
+  }
+  .anom-name .nm {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    letter-spacing: -.005em;
+  }
+  .anom-name .stag {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .stag.momentum  { color: var(--bull);   background: rgba(61,220,151,.1); }
+  .stag.rotation  { color: var(--warn);   background: rgba(255,181,71,.1); }
+  .stag.reversal  { color: var(--bear);   background: rgba(255,92,122,.1); }
+  .stag.volume    { color: var(--info);   background: rgba(122,162,255,.1); }
+  .stag.structure { color: var(--violet); background: rgba(181,138,255,.1); }
+  .anom-obs {
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .anom-obs .up { color: var(--bull); font-weight: 600; }
+  .anom-obs .dn { color: var(--bear); font-weight: 600; }
+  .anom-obs .em { color: var(--text); font-weight: 600; }
+  .anom-meta {
+    margin-top: 6px;
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .12em;
+    color: var(--text-4);
+    text-transform: uppercase;
+  }
+  .anom-meta .xref {
+    color: var(--text-3);
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,.025);
+  }
+  .anom-right {
+    text-align: right;
+    font-family: var(--mono);
+  }
+  .anom-right .px { font-size: 12px; color: var(--text-2); }
+  .anom-right .pct { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+  .anom-right .pct.up { color: var(--bull); }
+  .anom-right .pct.dn { color: var(--bear); }
+  .anom-right .pct.flat { color: var(--text-3); }
+
+  /* =========================================================
+     5) Signal stream — News + Buzz fused
+     ========================================================= */
+  .signal {
+    margin: 0 4px 8px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    display: flex; gap: 11px;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .signal:hover { border-color: var(--line-2); }
+  .signal-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: var(--mono);
+    letter-spacing: .04em;
+  }
+  .signal-icon.news    { background: rgba(122,162,255,.1); color: var(--info); border: 1px solid rgba(122,162,255,.2); }
+  .signal-icon.buzz    { background: rgba(255,181,71,.1); color: var(--warn); border: 1px solid rgba(255,181,71,.2); }
+  .signal-icon.macro   { background: rgba(181,138,255,.1); color: var(--violet); border: 1px solid rgba(181,138,255,.2); }
+  .signal-icon.risk    { background: rgba(255,92,122,.1); color: var(--bear); border: 1px solid rgba(255,92,122,.2); }
+  .signal-body { min-width: 0; flex: 1; }
+  .signal-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    line-height: 1.35;
+    letter-spacing: -.005em;
+  }
+  .signal-meta {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .12em;
+    color: var(--text-4);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .signal-impact {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  .signal-affected {
+    margin-top: 6px;
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .a-pill {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-2);
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    letter-spacing: .04em;
+  }
+
+  /* =========================================================
+     Tabbar (3 tabs)
+     ========================================================= */
+  .tabbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 86px;
+    padding: 10px 22px 32px;
+    background: linear-gradient(180deg, rgba(13,17,23,0), rgba(13,17,23,.92) 32%, rgba(13,17,23,.98));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex; align-items: center; justify-content: space-around;
+    border-top: 1px solid rgba(255,255,255,.04);
+    z-index: 4;
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .tab svg { width: 22px; height: 22px; }
+  .tab.active { color: var(--signal); }
+  .tab.active svg { filter: drop-shadow(0 0 6px rgba(94,233,181,.5)); }
+
+  /* =========================================================
+     Drawer (3-layer)
+     ========================================================= */
+  .drawer-mask {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+    z-index: 7;
+  }
+  .drawer-mask.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    max-height: 78%;
+    background: var(--bg-1);
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid var(--line-2);
+    box-shadow: 0 -20px 50px rgba(0,0,0,.55);
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    z-index: 8;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .drawer::-webkit-scrollbar { display: none; }
+  .drawer.open { transform: translateY(0); }
+  .drawer-handle {
+    width: 36px; height: 4px;
+    background: var(--line-2);
+    border-radius: 2px;
+    margin: 8px auto 0;
+  }
+  .drawer-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-head .grow { flex: 1; }
+  .drawer-head .name { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -.01em; }
+  .drawer-head .meta { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); margin-top: 2px; letter-spacing: .04em; }
+
+  .drawer-body { padding: 12px 16px 24px; }
+  .layer {
+    margin-bottom: 14px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+  }
+  .layer-tag {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .2em;
+    color: var(--signal);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .layer-tag .n {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    background: var(--signal-dim);
+    color: var(--signal);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .layer-text { font-size: 12.5px; color: var(--text-2); line-height: 1.55; }
+  .layer-text .em { color: var(--text); font-weight: 600; }
+  .layer-text .up { color: var(--bull); font-weight: 600; }
+  .layer-text .dn { color: var(--bear); font-weight: 600; }
+  .action-row { display: flex; gap: 8px; margin-top: 10px; }
+  .action-row .btn {
+    flex: 1; height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--line-2);
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .action-row .btn.primary {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: #07090c;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     Design notes (footer panel)
+     ========================================================= */
+  .notes {
+    max-width: 920px;
+    margin: 36px auto 0;
+    padding: 22px 24px;
+    background: rgba(19,25,34,.6);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .notes-h {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--signal);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 28px;
+  }
+  .notes-grid h4 {
+    margin: 0 0 4px;
+    font-size: 13.5px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .compare {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(94,233,181,.04);
+    border: 1px solid rgba(94,233,181,.15);
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .compare .em { color: var(--signal); font-weight: 600; }
+
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-header">
+    <span class="dot"></span>
+    Market Pulse · Concept v0.2
+    <span style="opacity:.4">·</span>
+    AI 市场观察台 · 重整 watchtower 的五视角
+  </div>
+
+  <div class="frame-row">
+
+    <!-- ======================================================
+         FRAME 1 · PULSE 主页 — 主线 → 板块 → 共振 → 个股
+         ====================================================== -->
+    <div class="frame-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="right">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="6" width="3" height="5" rx=".5"/><rect x="4.5" y="4" width="3" height="7" rx=".5"/><rect x="9" y="2" width="3" height="9" rx=".5"/><rect x="13.5" y="0" width="3" height="11" rx=".5"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 0C4.6 0 1.95 1.08 0 2.85l1.42 1.42C3 2.75 5.18 1.83 7.5 1.83s4.5.92 6.08 2.44L15 2.85C13.05 1.08 10.4 0 7.5 0zm0 3.67c-1.92 0-3.67.72-5 1.9L3.92 7c.96-.88 2.23-1.42 3.58-1.42S10.12 6.12 11.08 7l1.42-1.43c-1.33-1.18-3.08-1.9-5-1.9zm0 3.66c-.96 0-1.83.36-2.5.95L7.5 11l2.5-2.72c-.67-.59-1.54-.95-2.5-.95z"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="2.5" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="1.5" height="4" rx=".5" fill="currentColor" opacity=".5"/></svg>
+          </div>
+        </div>
+
+        <div class="pulse-bar">
+          <span class="pulse-bpm">87 BPM</span>
+          <div class="pulse-wave">
+            <svg viewBox="0 0 200 18" preserveAspectRatio="none">
+              <path class="wave-line" d="M0,9 L20,9 L24,4 L28,14 L32,9 L60,9 L64,2 L68,16 L72,9 L100,9 L104,5 L108,13 L112,9 L140,9 L144,3 L148,15 L152,9 L180,9 L184,6 L188,12 L192,9 L200,9"/>
+            </svg>
+          </div>
+          <span class="pulse-narrative">L1 板块轮动启动</span>
+        </div>
+
+        <div class="appbar">
+          <div>
+            <h1>观察台</h1>
+            <div class="sub">12 SIGNALS · 14:23 · LIVE</div>
+          </div>
+          <div class="ctrl">
+            <button class="ctrl-btn on">15M</button>
+            <button class="ctrl-btn">1H</button>
+            <button class="ctrl-btn">4H</button>
+          </div>
+        </div>
+
+        <div class="content">
+
+          <!-- 1) AI THESIS — 主线叙事 -->
+          <div class="thesis">
+            <div class="thesis-tag">
+              <span class="dt"></span>
+              AI 主线 · 今天最重要的事
+              <span class="ts">UPDATED 2m AGO</span>
+            </div>
+            <div class="thesis-title">
+              资金从 BTC 旋转到 L1 中盘，板块轮动启动。
+            </div>
+            <div class="thesis-body">
+              <span class="em">SOL、TON、APT、SUI</span> 在 30 分钟内同步突破 1H 区间，
+              而 BTC 主导率从 58.2% <span class="dn">下滑至 57.6%</span>。
+              <span class="hl">CPI 偏鸽</span>放大了风险偏好，meme 板块同步加速。
+              这种形态过去 90 天出现 4 次，3 次延续到下一个 4H。
+            </div>
+            <div class="thesis-foot">
+              <div class="conf">
+                CONF
+                <div class="conf-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+              </div>
+              <span class="more" onclick="window.openDrawer('thesis')">展开 3 层 →</span>
+            </div>
+          </div>
+
+          <!-- 2) ROTATION — 板块轮动 -->
+          <div class="sec-h">
+            <div class="sec-h-l"><span class="num">轮动</span> ROTATION · 24h vs BTC</div>
+            <span class="sec-h-r">7 SECTORS</span>
+          </div>
+
+          <div class="rot-card">
+            <div class="rot-row" onclick="window.openDrawer('sector-meme')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-meme)"></span>Meme</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,18 L14,16 L28,12 L42,9 L56,6 L70,4 L84,3 L100,2" fill="none" stroke="var(--sec-meme)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar up"><i style="width:42%;left:50%"></i></div>
+              <div class="rot-pct up">+18.1%</div>
+            </div>
+            <div class="rot-row" onclick="window.openDrawer('sector-ai')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-ai)"></span>AI</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,15 L14,14 L28,12 L42,11 L56,10 L70,9 L84,8 L100,7" fill="none" stroke="var(--sec-ai)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar up"><i style="width:18%;left:50%"></i></div>
+              <div class="rot-pct up">+5.9%</div>
+            </div>
+            <div class="rot-row" onclick="window.openDrawer('sector-depin')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-depin)"></span>DePIN</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,14 L14,13 L28,12 L42,12 L56,11 L70,10 L84,10 L100,9" fill="none" stroke="var(--sec-depin)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar up"><i style="width:11%;left:50%"></i></div>
+              <div class="rot-pct up">+3.5%</div>
+            </div>
+            <div class="rot-row" onclick="window.openDrawer('sector-l1')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-l1)"></span>L1</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,12 L14,12 L28,11 L42,11 L56,11 L70,11 L84,11 L100,11" fill="none" stroke="var(--sec-l1)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar up"><i style="width:3%;left:50%"></i></div>
+              <div class="rot-pct flat">+0.4%</div>
+            </div>
+            <div class="rot-row" onclick="window.openDrawer('sector-l2')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-l2)"></span>L2</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,11 L14,11 L28,12 L42,12 L56,12 L70,11 L84,12 L100,12" fill="none" stroke="var(--sec-l2)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar dn"><i style="width:5%;right:50%;left:auto"></i></div>
+              <div class="rot-pct flat">−1.2%</div>
+            </div>
+            <div class="rot-row" onclick="window.openDrawer('sector-defi')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-defi)"></span>DeFi</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,9 L14,10 L28,11 L42,12 L56,13 L70,14 L84,15 L100,16" fill="none" stroke="var(--sec-defi)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar dn"><i style="width:14%;right:50%;left:auto"></i></div>
+              <div class="rot-pct dn">−3.4%</div>
+            </div>
+            <div class="rot-row" onclick="window.openDrawer('sector-game')">
+              <div class="rot-name"><span class="rot-dot" style="background:var(--sec-game)"></span>Gaming</div>
+              <div class="rot-spark">
+                <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+                  <path d="M0,8 L14,10 L28,11 L42,13 L56,14 L70,15 L84,16 L100,18" fill="none" stroke="var(--sec-game)" stroke-width="1.4"/>
+                </svg>
+              </div>
+              <div class="rot-bar dn"><i style="width:21%;right:50%;left:auto"></i></div>
+              <div class="rot-pct dn">−5.7%</div>
+            </div>
+
+            <div class="rot-foot">
+              资金流向：<span class="em">DeFi → Meme + AI</span>。L1/L2 与 BTC 同步，未跑赢也未跑输。
+            </div>
+          </div>
+
+          <!-- 3) RESONANCE — 板块共振 -->
+          <div class="sec-h">
+            <div class="sec-h-l"><span class="num">共振</span> RESONANCE · 同步运动</div>
+            <span class="sec-h-r">4 ACTIVE</span>
+          </div>
+
+          <div class="cluster" onclick="window.openDrawer('cluster-l1')">
+            <div class="cluster-head">
+              <div class="cluster-name">L1 动量共振</div>
+              <span class="cluster-count">4 SYMBOLS · 30M ↑</span>
+            </div>
+            <div class="cluster-leader">
+              <div class="sym-logo sol">SOL</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text)">SOL</div>
+                <div class="leader-tag">领涨</div>
+              </div>
+              <div class="leader-px up">+8.4%</div>
+            </div>
+            <div class="cluster-followers">
+              <span class="fol"><span class="fp">TON</span><span class="fc">+6.2%</span></span>
+              <span class="fol"><span class="fp">APT</span><span class="fc">+5.1%</span></span>
+              <span class="fol"><span class="fp">SUI</span><span class="fc">+4.8%</span></span>
+              <span class="fol"><span class="fp">SEI</span><span class="fc">+3.9%</span></span>
+            </div>
+            <div class="cluster-obs">
+              一同突破 — 大盘 L1 集体被买。这不是 SOL 单点行情，是 <span class="em">资金从 BTC 旋转到山寨</span>。
+            </div>
+          </div>
+
+          <div class="cluster violet" onclick="window.openDrawer('cluster-meme')">
+            <div class="cluster-head">
+              <div class="cluster-name">Meme 加速共振</div>
+              <span class="cluster-count">5 SYMBOLS · 1H ↑</span>
+            </div>
+            <div class="cluster-leader">
+              <div class="sym-logo wif">WIF</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text)">WIF</div>
+                <div class="leader-tag">领涨</div>
+              </div>
+              <div class="leader-px up">+22.8%</div>
+            </div>
+            <div class="cluster-followers">
+              <span class="fol"><span class="fp">PEPE</span><span class="fc">+14.2%</span></span>
+              <span class="fol"><span class="fp">BONK</span><span class="fc">+11.0%</span></span>
+              <span class="fol"><span class="fp">MOG</span><span class="fc">+9.4%</span></span>
+              <span class="fol"><span class="fp">DOGE</span><span class="fc">+6.1%</span></span>
+            </div>
+            <div class="cluster-obs">
+              散户风险偏好驱动一篮子 Meme。社交提及 <span class="em">×3.4</span>，资金还在<span class="em">追龙头</span>。
+            </div>
+          </div>
+
+          <div class="cluster dn" onclick="window.openDrawer('cluster-l2')">
+            <div class="cluster-head">
+              <div class="cluster-name">L2 走弱共振</div>
+              <span class="cluster-count">3 SYMBOLS · 30M ↓</span>
+            </div>
+            <div class="cluster-leader">
+              <div class="sym-logo arb">ARB</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text)">ARB</div>
+                <div class="leader-tag">领跌</div>
+              </div>
+              <div class="leader-px dn">−5.1%</div>
+            </div>
+            <div class="cluster-followers">
+              <span class="fol"><span class="fp">OP</span><span class="fc dn">−4.2%</span></span>
+              <span class="fol"><span class="fp">MATIC</span><span class="fc dn">−3.8%</span></span>
+              <span class="fol"><span class="fp">STRK</span><span class="fc dn">−3.1%</span></span>
+            </div>
+            <div class="cluster-obs">
+              清算瀑布扩散 — 相关性卖出。<span class="em">弱势中的弱势</span>，疑似单一叙事事件触发。
+            </div>
+          </div>
+
+          <div style="text-align:center;margin:6px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--text-3);text-transform:uppercase;cursor:pointer;">
+            ↓ 4 组共振 · 查看 AI / DePIN
+          </div>
+
+        </div>
+
+        <!-- tabbar -->
+        <div class="tabbar">
+          <div class="tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h3l3-9 4 18 3-12 2 6h3"/></svg>
+            Pulse
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg>
+            Stream
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Watch
+          </div>
+        </div>
+
+        <!-- drawer -->
+        <div class="drawer-mask" id="mask-1" onclick="window.closeDrawer(1)"></div>
+        <div class="drawer" id="drawer-1">
+          <div class="drawer-handle"></div>
+          <div class="drawer-head">
+            <div class="sym-logo sol">SOL</div>
+            <div class="grow">
+              <div class="name" id="dname-1">L1 动量共振</div>
+              <div class="meta" id="dmeta-1">4 SYMBOLS · 领涨 SOL +8.4% · 30M</div>
+            </div>
+            <button class="ctrl-btn">＋ Watch</button>
+          </div>
+          <div class="drawer-body">
+            <div class="layer">
+              <div class="layer-tag"><span class="n">1</span>DISCOVER · 发生了什么</div>
+              <div class="layer-text">
+                30 分钟内 SOL / TON / APT / SUI / SEI 同步走出 1H 区间，相关系数 <span class="em">0.82</span>。
+                领涨 SOL 5 分钟成交量 <span class="up">+420%</span>，资金费率从 0.01% 翻正至 0.08%。
+              </div>
+            </div>
+            <div class="layer">
+              <div class="layer-tag"><span class="n">2</span>UNDERSTAND · 为什么发生</div>
+              <div class="layer-text">
+                <span class="em">L1 板块轮动</span>：BTC 主导率从 58.2% 跌至 57.6%，
+                资金从 BTC 旋转到 mid-cap L1。CPI 偏鸽放大风险偏好。
+                <span class="em">这是板块行情，不是 SOL 单点行情</span>。
+              </div>
+            </div>
+            <div class="layer">
+              <div class="layer-tag"><span class="n">3</span>ACTION · 你可以怎么做</div>
+              <div class="layer-text">
+                跟踪同共振 <span class="em">TON / APT / SUI / SEI</span> 是否跟进。
+                如果 BTC 拐头突破，板块轮动通常结束。
+              </div>
+              <div class="action-row">
+                <button class="btn">Set Alert</button>
+                <button class="btn primary">Brief Me Hourly</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="frame-label">PULSE · 主线 + 板块 + 共振</div>
+    </div>
+
+    <!-- ======================================================
+         FRAME 2 · STREAM 流页 — 异动 + 资讯 + 舆情
+         ====================================================== -->
+    <div class="frame-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="right">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="6" width="3" height="5" rx=".5"/><rect x="4.5" y="4" width="3" height="7" rx=".5"/><rect x="9" y="2" width="3" height="9" rx=".5"/><rect x="13.5" y="0" width="3" height="11" rx=".5"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 0C4.6 0 1.95 1.08 0 2.85l1.42 1.42C3 2.75 5.18 1.83 7.5 1.83s4.5.92 6.08 2.44L15 2.85C13.05 1.08 10.4 0 7.5 0z"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="2.5" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="1.5" height="4" rx=".5" fill="currentColor" opacity=".5"/></svg>
+          </div>
+        </div>
+
+        <div class="pulse-bar">
+          <span class="pulse-bpm">87 BPM</span>
+          <div class="pulse-wave">
+            <svg viewBox="0 0 200 18" preserveAspectRatio="none">
+              <path class="wave-line" d="M0,9 L20,9 L24,4 L28,14 L32,9 L60,9 L64,2 L68,16 L72,9 L100,9 L104,5 L108,13 L112,9 L140,9 L144,3 L148,15 L152,9 L180,9 L184,6 L188,12 L192,9 L200,9"/>
+            </svg>
+          </div>
+          <span class="pulse-narrative">L1 板块轮动启动</span>
+        </div>
+
+        <div class="appbar">
+          <div>
+            <h1>Stream</h1>
+            <div class="sub">5 异动 · 4 资讯 · 5 舆情</div>
+          </div>
+          <div class="ctrl">
+            <button class="ctrl-btn on">⚡</button>
+            <button class="ctrl-btn">📰</button>
+            <button class="ctrl-btn">🗣</button>
+          </div>
+        </div>
+
+        <div class="content">
+
+          <!-- 异动 ANOMALIES -->
+          <div class="sec-h">
+            <div class="sec-h-l"><span class="num">异动</span> ANOMALIES · 30M</div>
+            <span class="sec-h-r">5 SIGNALS</span>
+          </div>
+
+          <div class="lens-row">
+            <button class="lens on"><span class="ld" style="color:var(--signal)"></span>全部</button>
+            <button class="lens"><span class="ld" style="color:var(--bull)"></span>动量</button>
+            <button class="lens"><span class="ld" style="color:var(--warn)"></span>轮动</button>
+            <button class="lens"><span class="ld" style="color:var(--bear)"></span>反转</button>
+            <button class="lens"><span class="ld" style="color:var(--info)"></span>量能</button>
+            <button class="lens"><span class="ld" style="color:var(--violet)"></span>结构</button>
+          </div>
+
+          <div class="anom" onclick="window.openDrawer('SOL')">
+            <div class="left">
+              <div class="sym-logo sol">SOL</div>
+            </div>
+            <div class="anom-mid">
+              <div class="anom-name">
+                <span class="nm">SOL</span>
+                <span class="stag momentum">动量</span>
+              </div>
+              <div class="anom-obs">
+                5m 成交量 <span class="up">+420%</span>，突破 24h 区间。资金费率转正。
+              </div>
+              <div class="anom-meta">
+                <span>2M AGO</span>
+                <span class="xref">↗ L1 共振</span>
+                <span class="xref">📰 CPI</span>
+              </div>
+            </div>
+            <div class="anom-right">
+              <div class="px">$184.32</div>
+              <div class="pct up">+8.4%</div>
+            </div>
+          </div>
+
+          <div class="anom" onclick="window.openDrawer('TAO')">
+            <div class="left">
+              <div class="sym-logo tao">TAO</div>
+            </div>
+            <div class="anom-mid">
+              <div class="anom-name">
+                <span class="nm">TAO</span>
+                <span class="stag volume">量能</span>
+              </div>
+              <div class="anom-obs">
+                成交量 <span class="up">+680%</span> 但价格走平 — 安静吸筹。主动买盘 <span class="em">68%</span>。
+              </div>
+              <div class="anom-meta">
+                <span>12M AGO</span>
+                <span class="xref">📰 Coinbase 上币</span>
+              </div>
+            </div>
+            <div class="anom-right">
+              <div class="px">$472.10</div>
+              <div class="pct up">+2.8%</div>
+            </div>
+          </div>
+
+          <div class="anom" onclick="window.openDrawer('ARB')">
+            <div class="left">
+              <div class="sym-logo arb">ARB</div>
+            </div>
+            <div class="anom-mid">
+              <div class="anom-name">
+                <span class="nm">ARB</span>
+                <span class="stag reversal">反转</span>
+              </div>
+              <div class="anom-obs">
+                4 小时上涨后急速反转。<span class="em">$0.745</span> 触发清算瀑布，卖出量 <span class="dn">3.2×</span>。
+              </div>
+              <div class="anom-meta">
+                <span>8M AGO</span>
+                <span class="xref">↘ L2 共振</span>
+              </div>
+            </div>
+            <div class="anom-right">
+              <div class="px">$0.728</div>
+              <div class="pct dn">−5.1%</div>
+            </div>
+          </div>
+
+          <div class="anom" onclick="window.openDrawer('MEME')">
+            <div class="left">
+              <div class="sym-logo meme">🐸</div>
+            </div>
+            <div class="anom-mid">
+              <div class="anom-name">
+                <span class="nm">Meme 板块</span>
+                <span class="stag rotation">轮动</span>
+              </div>
+              <div class="anom-obs">
+                资金从 <span class="em">L1 流向 Meme</span>。WIF / PEPE 社交提及 <span class="up">+180%</span>。
+              </div>
+              <div class="anom-meta">
+                <span>5M AGO</span>
+                <span class="xref">↗ Meme 共振</span>
+              </div>
+            </div>
+            <div class="anom-right">
+              <div class="px" style="opacity:.4">板块</div>
+              <div class="pct up">+6.2%</div>
+            </div>
+          </div>
+
+          <div class="anom" onclick="window.openDrawer('BTCD')">
+            <div class="left">
+              <div class="sym-logo btc">₿</div>
+            </div>
+            <div class="anom-mid">
+              <div class="anom-name">
+                <span class="nm">BTC.D 主导率</span>
+                <span class="stag structure">结构</span>
+              </div>
+              <div class="anom-obs">
+                连续 3h <span class="em">走弱</span>。山寨广度扩张 — 早期山寨季信号。
+              </div>
+              <div class="anom-meta">
+                <span>18M AGO</span>
+                <span class="xref">📊 主线证据</span>
+              </div>
+            </div>
+            <div class="anom-right">
+              <div class="px">57.6%</div>
+              <div class="pct dn">−0.6%</div>
+            </div>
+          </div>
+
+          <!-- 资讯/舆情 SIGNAL FEED — 合并成一个流 -->
+          <div class="sec-h">
+            <div class="sec-h-l"><span class="num">信息</span> NEWS · BUZZ · MACRO</div>
+            <span class="sec-h-r">9 ITEMS</span>
+          </div>
+
+          <div class="signal" onclick="window.openDrawer('news-cpi')">
+            <div class="signal-icon macro">M</div>
+            <div class="signal-body">
+              <div class="signal-title">美国 CPI 同比 3.1% · 低于预期 3.3%</div>
+              <div class="signal-meta">
+                <span>BLS · 3H AGO</span>
+                <span style="color:var(--violet)">● 宏观</span>
+              </div>
+              <div class="signal-impact">
+                偏鸽数据意外。下次降息概率从 38% 跃升至 64%。<span style="color:var(--text);font-weight:600">主线证据</span>。
+              </div>
+              <div class="signal-affected">
+                <span class="a-pill">BTC</span>
+                <span class="a-pill">ETH</span>
+                <span class="a-pill">SOL</span>
+                <span class="a-pill">大盘</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal" onclick="window.openDrawer('buzz-wif')">
+            <div class="signal-icon buzz">B</div>
+            <div class="signal-body">
+              <div class="signal-title">WIF 社区 FOMO · 提及量 +180%</div>
+              <div class="signal-meta">
+                <span>X · REDDIT · 1H AGO</span>
+                <span style="color:var(--bull)">● 强烈看多</span>
+              </div>
+              <div class="signal-impact">
+                "狗帽"新叙事浮现。鲸鱼钱包活动引发讨论 — <em style="color:var(--text-3)">"年底 $5，这波才刚开始 🚀"</em>
+              </div>
+              <div class="signal-affected">
+                <span class="a-pill">WIF</span>
+                <span class="a-pill">Meme</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal" onclick="window.openDrawer('news-etf')">
+            <div class="signal-icon news">N</div>
+            <div class="signal-body">
+              <div class="signal-title">SEC 批准现货 ETH ETF 增加质押条款</div>
+              <div class="signal-meta">
+                <span>SEC.GOV · 22M AGO</span>
+                <span style="color:var(--info)">● ETF</span>
+              </div>
+              <div class="signal-impact">
+                移除了 ETH 生态重要悬念。二级受益方包括 L2 和质押相关代币。
+              </div>
+              <div class="signal-affected">
+                <span class="a-pill">ETH</span>
+                <span class="a-pill">ARB</span>
+                <span class="a-pill">OP</span>
+                <span class="a-pill">LDO</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal" onclick="window.openDrawer('news-tao')">
+            <div class="signal-icon news">N</div>
+            <div class="signal-body">
+              <div class="signal-title">Coinbase 上架 TAO 永续合约</div>
+              <div class="signal-meta">
+                <span>COINBASE · 1H AGO</span>
+                <span style="color:var(--info)">● 上币</span>
+              </div>
+              <div class="signal-impact">
+                AI 板块流动性增强。历史上 Coinbase 衍生品上币前 48h 通常伴随 <span style="color:var(--bull);font-weight:600">15–25%</span> 涨幅。
+              </div>
+              <div class="signal-affected">
+                <span class="a-pill">TAO</span>
+                <span class="a-pill">FET</span>
+                <span class="a-pill">RNDR</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal" onclick="window.openDrawer('risk-perp')">
+            <div class="signal-icon risk">R</div>
+            <div class="signal-body">
+              <div class="signal-title">Perp 资金费率快速攀升</div>
+              <div class="signal-meta">
+                <span>链上 · 12M AGO</span>
+                <span style="color:var(--bear)">⚠ 风险</span>
+              </div>
+              <div class="signal-impact">
+                SOL 资金费率 8h 内从 0.01% 升至 <span style="color:var(--bear);font-weight:600">0.08%</span>。
+                杠杆开始拥挤，回撤可能更大。
+              </div>
+              <div class="signal-affected">
+                <span class="a-pill">SOL</span>
+                <span class="a-pill">L1</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="tabbar">
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h3l3-9 4 18 3-12 2 6h3"/></svg>
+            Pulse
+          </div>
+          <div class="tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg>
+            Stream
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Watch
+          </div>
+        </div>
+      </div>
+      <div class="frame-label">STREAM · 异动 + 资讯 + 舆情</div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================
+       Design notes
+       ============================================================ -->
+  <div class="notes">
+    <div class="notes-h">设计说明 · 这一版做了什么</div>
+    <div class="notes-grid">
+      <div>
+        <h4>1. 把 6 个 tab 重组为 2 个屏 + 1 个 watch</h4>
+        watchtower 原本是 6 个并排的 tab(自选/异动/联动/轮动/舆情/资讯),信息分散且认知重复。
+        新版按"<span style="color:var(--text)">资金流的方向</span>"重组：
+        <span style="color:var(--signal)">Pulse</span> = 主线+板块+共振(结构性视图)、
+        <span style="color:var(--signal)">Stream</span> = 异动+资讯+舆情(事件流)。
+      </div>
+      <div>
+        <h4>2. 一篇 AI 主线 = 一切叙事的入口</h4>
+        最顶部的 thesis 卡片是"今天最重要的一句话"。下面所有的板块条、共振卡、异动、新闻
+        都是<span style="color:var(--text)">这句话的证据</span>,不是平行的信息流。
+      </div>
+      <div>
+        <h4>3. 板块轮动用横向排名条替代折线图</h4>
+        原型里的折线图信息密度很高但难比较 — 改成 <span style="color:var(--text)">7 行 · 名称 · sparkline · bar · %</span>。
+        正负居中对齐基线,扫一眼就能看到资金从哪流向哪。
+      </div>
+      <div>
+        <h4>4. "共振"作为独立的观察单位</h4>
+        市场最有信息量的形态是"4 个 L1 同步突破",不是"SOL 单点行情"。
+        共振卡显式呈现<span style="color:var(--text)">领涨 + 跟随者</span>,
+        强迫用户从单点视角切换到板块视角 — <span style="color:var(--text-3)">原 watchtower 叫"联动",新版改名"共振"更贴近"同频震荡"的物理隐喻。</span>
+      </div>
+      <div>
+        <h4>5. 异动卡片绑定证据链</h4>
+        每张异动卡的底部 meta 行展示 <span style="color:var(--text-3)">↗ 共振 / 📰 资讯</span> 的 xref —
+        点进去能直接跳到对应的共振组或新闻,把"为什么"和"是什么"接起来。
+      </div>
+      <div>
+        <h4>6. 资讯+舆情合并成 Signal Feed</h4>
+        原型里"舆情"和"资讯"是两个 tab,但本质都是<span style="color:var(--text)">语言信号</span>(链下叙事)。
+        合并后用 N/B/M/R 四种 icon 区分类型(News/Buzz/Macro/Risk),减少切换。
+      </div>
+    </div>
+    <div class="compare">
+      <span class="em">对比 market-flow v0.1 →</span>
+      雷达图很美但语义弱(blip 距离≈"AI 注意力",但实际并没有量化定义)。
+      新版用 watchtower 已经验证过的"板块 + 共振"概念替代雷达,
+      <span class="em">少了一点炫技,多了一层"AI 在替你做哪些归类"的可解释性</span>。
+      心电图 BPM、3 层抽屉、深色克制配色这些 market-flow 的优点完全保留。
+    </div>
+  </div>
+</div>
+
+<script>
+  const META = {
+    'thesis':       { name:'AI 主线 · L1 板块轮动', meta:'置信 4/5 · 14:23 · LIVE', logo:'sec' },
+    'cluster-l1':   { name:'L1 动量共振', meta:'4 SYMBOLS · 领涨 SOL +8.4%', logo:'sol' },
+    'cluster-meme': { name:'Meme 加速共振', meta:'5 SYMBOLS · 领涨 WIF +22.8%', logo:'wif' },
+    'cluster-l2':   { name:'L2 走弱共振', meta:'3 SYMBOLS · 领跌 ARB −5.1%', logo:'arb' },
+    'sector-meme':  { name:'Meme 板块', meta:'+18.1% vs BTC · 24h', logo:'meme' },
+    'sector-ai':    { name:'AI 板块', meta:'+5.9% vs BTC · 24h', logo:'ai' },
+    'sector-depin': { name:'DePIN 板块', meta:'+3.5% vs BTC · 24h', logo:'macro' },
+    'sector-l1':    { name:'L1 板块', meta:'+0.4% vs BTC · 24h', logo:'sol' },
+    'sector-l2':    { name:'L2 板块', meta:'−1.2% vs BTC · 24h', logo:'arb' },
+    'sector-defi':  { name:'DeFi 板块', meta:'−3.4% vs BTC · 24h', logo:'defi' },
+    'sector-game':  { name:'Gaming 板块', meta:'−5.7% vs BTC · 24h', logo:'macro' },
+    'SOL':  { name:'SOL', meta:'$184.32 · +8.4% · L1 动量', logo:'sol' },
+    'TAO':  { name:'TAO', meta:'$472.10 · +2.8% · 量能异动', logo:'tao' },
+    'ARB':  { name:'ARB', meta:'$0.728 · −5.1% · L2 反转', logo:'arb' },
+    'MEME': { name:'Meme 板块', meta:'+6.2% · 板块轮动', logo:'meme' },
+    'BTCD': { name:'BTC 主导率', meta:'57.6% · 结构性走弱', logo:'btc' },
+    'news-cpi':  { name:'CPI 3.1% · 偏鸽', meta:'BLS · 3h AGO · 宏观', logo:'macro' },
+    'news-etf':  { name:'SEC ETH ETF 质押', meta:'SEC · 22m AGO · 监管', logo:'sec' },
+    'news-tao':  { name:'Coinbase 上架 TAO', meta:'Coinbase · 1h AGO · 上币', logo:'tao' },
+    'buzz-wif':  { name:'WIF FOMO 社区热度', meta:'X·Reddit · 1h AGO · 舆情', logo:'wif' },
+    'risk-perp': { name:'Perp 资金费率', meta:'链上 · 12m AGO · 风险', logo:'btc' },
+  };
+
+  const LAYERS = {
+    'cluster-l1': {
+      l1: '30 分钟内 SOL / TON / APT / SUI / SEI 同步走出 1H 区间，相关系数 <span class="em">0.82</span>。领涨 SOL 5 分钟成交量 <span class="up">+420%</span>。',
+      l2: '<span class="em">L1 板块轮动</span>：BTC 主导率从 58.2% 跌至 57.6%，资金从 BTC 旋转到 mid-cap L1。CPI 偏鸽放大风险偏好。',
+      l3: '跟踪同共振 <span class="em">TON / APT / SUI / SEI</span> 是否跟进。如果 BTC 拐头突破，板块轮动通常结束。',
+    },
+    'cluster-meme': {
+      l1: '5 个 Meme symbol 1H 内同步上涨，社交提及量 <span class="up">×3.4</span>。',
+      l2: '散户风险偏好驱动一篮子 Meme — 资金还在<span class="em">追龙头</span>，没有出现龙一龙二轮换。',
+      l3: '关注龙头 WIF 是否拐头。当资金开始向小币分散，行情通常进入末段。',
+    },
+    'SOL': {
+      l1: '5m 成交量 <span class="up">+420%</span>，突破 24h 区间。资金费率从 0.01% 翻正至 0.08%。',
+      l2: '不是孤立行情 — <span class="em">属于 L1 动量共振</span>，是板块轮动的领涨信号。',
+      l3: '关注共振跟随者 TON / APT / SUI 是否跟进。若 BTC 拐头则板块轮动结束。',
+    },
+    'TAO': {
+      l1: '成交量 <span class="up">+680%</span> 但价格走平。主动买盘占比 <span class="em">68%</span>。',
+      l2: '安静吸筹形态。<span class="em">Coinbase 上币消息</span>是潜在催化。AI 板块同步走强放大。',
+      l3: '建立预警：当 TAO 突破 $480，AI 板块共振 FET / RNDR 通常 30 分钟内同步。',
+    },
+    'ARB': {
+      l1: '4h 上涨后急速反转。$0.745 触发清算瀑布，卖出量 <span class="dn">3.2×</span> 平常。',
+      l2: '<span class="em">L2 板块整体走弱共振</span>，相关性卖出。在风险偏好上行环境中跑输 — 弱势中的弱势。',
+      l3: '不建议接刀。等 $0.70 附近企稳信号或共振跌幅收敛再考虑。',
+    },
+  };
+
+  function fillDrawer(key) {
+    const m = META[key] || META['SOL'];
+    const l = LAYERS[key] || LAYERS['SOL'];
+    const drawer = document.getElementById('drawer-1');
+    const head = drawer.querySelector('.drawer-head');
+    head.querySelector('.sym-logo').className = 'sym-logo ' + m.logo;
+    head.querySelector('.sym-logo').textContent = m.name.slice(0,3);
+    document.getElementById('dname-1').textContent = m.name;
+    document.getElementById('dmeta-1').textContent = m.meta;
+    drawer.querySelectorAll('.layer-text').forEach((el, i) => {
+      el.innerHTML = [l.l1, l.l2, l.l3][i] || el.innerHTML;
+    });
+  }
+
+  window.openDrawer = function(key) {
+    fillDrawer(key);
+    document.getElementById('drawer-1').classList.add('open');
+    document.getElementById('mask-1').classList.add('open');
+  };
+  window.closeDrawer = function() {
+    document.getElementById('drawer-1').classList.remove('open');
+    document.getElementById('mask-1').classList.remove('open');
+  };
+
+  // lens chip toggle
+  document.querySelectorAll('.lens-row').forEach(row => {
+    row.addEventListener('click', e => {
+      const btn = e.target.closest('.lens');
+      if (!btn) return;
+      row.querySelectorAll('.lens').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+
+  // ctrl-btn toggle (timeframe)
+  document.querySelectorAll('.appbar .ctrl').forEach(row => {
+    row.addEventListener('click', e => {
+      const btn = e.target.closest('.ctrl-btn');
+      if (!btn) return;
+      row.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+</script>
+</body>
+</html>
