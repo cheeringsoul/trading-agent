@@ -1,0 +1,3699 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Watchtower — 市场情报终端</title>
+<style>
+/* ============================================================
+   Watchtower · 纯情报版 v1.0
+   定位: AI 驱动的市场结构 / 走势 / 轮动情报终端
+   不做交易，只做"早一步看清市场结构"
+   ============================================================ */
+
+:root {
+  --bg: #f6f8f3;
+  --bg-1: #ffffff;
+  --bg-2: #eef3e8;
+  --bg-3: #e1e8d9;
+  --line: #e3e8db;
+  --line-2: #ced5c2;
+  --text: #161a13;
+  --text-2: #525a4c;
+  --text-3: #8a9181;
+  --accent: #6ECC54;
+  --accent-dim: #d6efc9;
+  --bull: #2ea043;
+  --bear: #e5484d;
+  --warn: #d98c10;
+  --info: #2563eb;
+  --violet: #7c3aed;
+  --mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  background: radial-gradient(1200px 600px at 50% -200px, #eaf5e2 0%, #f6f8f3 60%);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Desktop frame */
+.stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 48px; }
+.stage-header { color: var(--text-2); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.stage-header .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 12px var(--accent); }
+
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--bg);
+  border-radius: 44px;
+  border: 1px solid #d8ddd0;
+  box-shadow:
+    0 0 0 8px #1a1f17,
+    0 0 0 9px #2a3024,
+    0 40px 80px rgba(40, 50, 30, .25),
+    inset 0 0 60px rgba(110, 204, 84, 0.05);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.notch { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 110px; height: 28px; background: #000; border-radius: 20px; z-index: 6; }
+.statusbar { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 14px; font-weight: 600; flex-shrink: 0; position: relative; z-index: 5; }
+.statusbar .right { display: flex; gap: 6px; align-items: center; }
+
+/* === 顶部品牌条 === */
+.brand-bar {
+  flex-shrink: 0;
+  padding: 6px 16px 8px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.brand-bar .logo {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 14px; font-weight: 800;
+  letter-spacing: -.01em;
+}
+.brand-bar .logo .ico {
+  width: 18px; height: 18px;
+  color: var(--accent);
+}
+.brand-bar .logo .accent { color: var(--accent); }
+.brand-bar .fg-pill {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-left: 8px;
+}
+.brand-bar .fg-pill .num { color: var(--bull); font-weight: 700; font-size: 12px; }
+.brand-bar .fg-pill .lbl { color: var(--text-3); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.brand-bar .search {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  flex: 1;
+  max-width: 160px;
+  height: 24px;
+}
+.brand-bar .search svg { width: 11px; height: 11px; color: var(--text-3); }
+.brand-bar .search input {
+  flex: 1; background: none; border: none; outline: none;
+  font-size: 11.5px; color: var(--text);
+  min-width: 0;
+}
+.brand-bar .search input::placeholder { color: var(--text-3); }
+
+/* === AI 简报 → 顶部一行滚动 ticker === */
+.brief-ticker {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 14px;
+  background: linear-gradient(90deg, rgba(110,204,84,.10), rgba(110,204,84,.02) 70%, rgba(110,204,84,.05));
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+}
+.brief-ticker .dot {
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 6px var(--accent);
+  animation: pulse 2s infinite;
+  flex-shrink: 0;
+}
+.brief-ticker .label {
+  flex-shrink: 0;
+  font-size: 9px; font-weight: 700;
+  color: var(--accent);
+  letter-spacing: .12em;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+.brief-ticker .marquee-wrap {
+  flex: 1; min-width: 0;
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%);
+}
+.brief-ticker .marquee {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+.brief-ticker:hover .marquee,
+.brief-ticker:active .marquee {
+  animation-play-state: paused;
+}
+.brief-ticker .marquee .item {
+  padding-right: 36px;
+  display: inline-flex; align-items: baseline; gap: 4px;
+}
+.brief-ticker .marquee .item strong { font-weight: 700; }
+.brief-ticker .marquee .item .v.up { color: var(--bull); font-weight: 700; }
+.brief-ticker .marquee .item .v.down { color: var(--bear); font-weight: 700; }
+.brief-ticker .marquee .item .sep {
+  color: var(--accent);
+  opacity: .55;
+  padding: 0 2px;
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.brief-ticker .expand {
+  flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(110,204,84,.18);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* === 简报弹层 (bottom sheet) === */
+.brief-overlay {
+  position: absolute; inset: 0;
+  background: rgba(20, 28, 18, .45);
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.brief-overlay.open { opacity: 1; pointer-events: auto; }
+
+.brief-sheet {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: var(--bg-1);
+  border-radius: 20px 20px 0 0;
+  z-index: 41;
+  transform: translateY(100%);
+  transition: transform .32s cubic-bezier(.32,.72,.32,1);
+  max-height: 86%;
+  display: flex; flex-direction: column;
+  box-shadow: 0 -12px 40px rgba(20, 28, 18, .18);
+}
+.brief-sheet.open { transform: translateY(0); }
+.brief-sheet .grip {
+  width: 38px; height: 4px;
+  background: var(--line-2);
+  border-radius: 2px;
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+.brief-sheet .sheet-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px 10px;
+  flex-shrink: 0;
+}
+.brief-sheet .sheet-head .h-dot {
+  width: 7px; height: 7px; background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent);
+}
+.brief-sheet .sheet-head h3 {
+  margin: 0;
+  font-size: 16px; font-weight: 700; color: var(--text);
+}
+.brief-sheet .sheet-head .meta {
+  margin-left: auto;
+  font-size: 11px; color: var(--text-3); font-family: var(--mono);
+}
+.brief-sheet .sheet-head .close {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.brief-sheet .sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 18px 22px;
+  scrollbar-width: none;
+}
+.brief-sheet .sheet-body::-webkit-scrollbar { display: none; }
+
+.brief-sheet .lead {
+  font-size: 14.5px; line-height: 1.65;
+  color: var(--text);
+  padding: 6px 0 14px;
+}
+.brief-sheet .lead strong { font-weight: 700; }
+
+.brief-sheet .chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 16px;
+}
+.brief-sheet .chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+.brief-sheet .chip.bull { color: var(--bull); border-color: rgba(46,160,67,.3); background: rgba(46,160,67,.08); }
+.brief-sheet .chip.warn { color: var(--warn); border-color: rgba(217,140,16,.3); background: rgba(217,140,16,.08); }
+.brief-sheet .chip.info { color: var(--info); border-color: rgba(37,99,235,.3); background: rgba(37,99,235,.08); }
+
+.brief-sheet .sec-title {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--text-3);
+  text-transform: uppercase;
+  margin: 14px 0 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.brief-sheet .sec-title svg { color: var(--info); }
+
+.brief-sheet .away-list {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.brief-sheet .away-list li {
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  display: flex; align-items: flex-start; gap: 8px;
+  color: var(--text);
+}
+.brief-sheet .away-list li + li {
+  border-top: 1px solid var(--line);
+}
+.brief-sheet .away-list li::before {
+  content: '';
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+.brief-sheet .away-list .v.up { color: var(--bull); font-weight: 700; }
+.brief-sheet .away-list .v.down { color: var(--bear); font-weight: 700; }
+.brief-sheet .away-list .v.flat { color: var(--text-3); font-weight: 600; }
+
+.brief-sheet .watch-list {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.brief-sheet .watch-list li {
+  font-size: 13px; line-height: 1.55;
+  color: var(--text);
+  padding-left: 10px;
+  border-left: 2px solid var(--accent);
+}
+.brief-sheet .watch-list .lead-row {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.brief-sheet .watch-list .why {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.brief-sheet .deep-link {
+  margin-top: 18px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.brief-sheet .deep-link .arrow { color: var(--accent); font-weight: 700; }
+
+/* === 横向 lens 导航 === */
+.lens-tabs {
+  display: flex; gap: 4px;
+  padding: 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.lens-tabs::-webkit-scrollbar { display: none; }
+.lens-tab {
+  padding: 8px 12px 10px;
+  font-size: 13px;
+  color: var(--text-3);
+  font-weight: 500;
+  white-space: nowrap;
+  position: relative;
+  cursor: pointer;
+}
+.lens-tab.active {
+  color: var(--text);
+  font-weight: 700;
+}
+.lens-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 12px; right: 12px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 6px var(--accent);
+}
+.lens-tab .new-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--bear);
+  border-radius: 50%;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* === 主内容滚动区 === */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 0 90px;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* 通用 section header (edge-to-edge, 内部 16px padding) */
+.section-h {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 16px 8px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-3);
+}
+.section-h .more {
+  margin-left: auto;
+  font-size: 11px; color: var(--accent); font-weight: 500;
+}
+.section-h .badge {
+  font-size: 10px;
+  color: var(--text);
+  background: var(--bg-2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+/* === lens 子页（默认隐藏，active 显示） === */
+.lens-page { display: none; }
+.lens-page.active { display: block; }
+
+/* ===================================================== */
+/* 态势 (Regime) — 顶层判断 + Pulse Ring + 时光机 + 群组 + 盯什么 */
+/* ===================================================== */
+
+.verdict {
+  padding: 14px 16px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.verdict.neutral { background: rgba(110,204,84,.06); }
+.verdict.warn    { background: rgba(217,140,16,.06); }
+.verdict.bear    { background: rgba(229,72,77,.06); }
+.v-head {
+  display: flex; align-items: center; margin-bottom: 6px; gap: 8px;
+}
+.v-tag {
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: .12em;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: white;
+}
+.verdict.neutral .v-tag { background: var(--accent); }
+.verdict.warn    .v-tag { background: var(--warn); }
+.verdict.bear    .v-tag { background: var(--bear); }
+.v-conf {
+  margin-left: auto;
+  font-size: 11px; color: var(--text-3); font-family: var(--mono);
+}
+.verdict h3 {
+  margin: 0 0 6px;
+  font-size: 17px; font-weight: 700;
+  letter-spacing: -.01em; line-height: 1.3;
+}
+.verdict p {
+  margin: 0;
+  font-size: 12.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+.verdict p strong { color: var(--text); font-weight: 700; }
+
+/* Pulse Ring section (edge-to-edge) */
+.ring-section {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 10px;
+}
+.ring-section .ring-head {
+  display: flex; align-items: center; margin-bottom: 6px;
+  padding: 4px 16px 0;
+}
+.ring-section .ring-title {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; color: var(--text-3);
+}
+.ring-section .ring-meta {
+  margin-left: auto;
+  font-size: 10px; color: var(--text-3); font-family: var(--mono);
+}
+
+/* 时间窗口选择器 */
+.window-seg {
+  margin-left: auto;
+  display: inline-flex;
+  background: var(--bg-2);
+  border-radius: 8px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  gap: 1px;
+}
+.window-seg .wseg {
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-3);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--mono);
+  letter-spacing: .02em;
+  transition: background .15s, color .15s;
+  user-select: none;
+}
+.window-seg .wseg:hover { color: var(--text-2); }
+.window-seg .wseg.active {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 1px 2px rgba(110,204,84,.3);
+}
+.ring-sub-meta {
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  padding: 0 16px;
+  margin: -2px 0 6px;
+  letter-spacing: .02em;
+}
+.ring-sub-meta .hi {
+  color: var(--text-2); font-weight: 600;
+}
+.ring-svg { width: 100%; display: block; }
+.ring-foot {
+  font-size: 11.5px; color: var(--text-2);
+  padding: 0 14px 0 8px;
+  border-left: 2px solid var(--bull);
+  margin: 6px 16px 8px;
+  line-height: 1.5;
+}
+.ring-foot strong { color: var(--text); font-weight: 700; }
+.ring-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 12px;
+  padding: 0 16px;
+  margin: 0 0 6px;
+  font-size: 10px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+.ring-legend .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ring-legend .swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+.ring-legend .axis-up { color: var(--bull); font-weight: 700; }
+.ring-legend .axis-down { color: var(--text-3); font-weight: 700; }
+.ring-legend .swatch.big { width: 11px; height: 11px; background: var(--bull); border-radius: 50%; }
+.ring-legend .swatch.small { width: 6px; height: 6px; background: var(--bull); border-radius: 50%; opacity: .55; }
+.ring-legend .swatch.dashed {
+  width: 18px; height: 0; border-top: 1px dashed var(--text-3);
+}
+
+/* === 集群弹层 (点圆球出) === */
+.cluster-pop-overlay {
+  position: absolute; inset: 0;
+  background: rgba(20, 28, 18, .35);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.cluster-pop-overlay.open { opacity: 1; pointer-events: auto; }
+
+.cluster-pop {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: var(--bg-1);
+  border-radius: 18px 18px 0 0;
+  z-index: 51;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.32,.72,.32,1);
+  max-height: 70%;
+  display: flex; flex-direction: column;
+  box-shadow: 0 -10px 32px rgba(20, 28, 18, .15);
+}
+.cluster-pop.open { transform: translateY(0); }
+.cluster-pop .cp-grip {
+  width: 36px; height: 4px;
+  background: var(--line-2);
+  border-radius: 2px;
+  margin: 9px auto 0;
+  flex-shrink: 0;
+}
+.cluster-pop .cp-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px 6px;
+  flex-shrink: 0;
+}
+.cluster-pop .cp-dot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px var(--line);
+}
+.cluster-pop .cp-name {
+  font-size: 16px; font-weight: 700; color: var(--text);
+}
+.cluster-pop .cp-pct {
+  font-family: var(--mono); font-weight: 700;
+  font-size: 14px;
+}
+.cluster-pop .cp-pct.up { color: var(--bull); }
+.cluster-pop .cp-pct.down { color: var(--bear); }
+.cluster-pop .cp-meta {
+  margin-left: auto;
+  font-size: 10px; color: var(--text-3);
+  font-family: var(--mono);
+}
+.cluster-pop .cp-close {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+.cluster-pop .cp-tag {
+  margin: 0 16px 4px;
+  font-size: 11px; color: var(--text-3);
+  letter-spacing: .04em;
+}
+.cluster-pop .cp-tag strong { color: var(--text-2); font-weight: 700; }
+.cluster-pop .cp-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px 20px;
+  scrollbar-width: none;
+}
+.cluster-pop .cp-list::-webkit-scrollbar { display: none; }
+.cluster-pop .cp-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.cluster-pop .cp-row:hover { background: var(--bg-2); }
+.cluster-pop .cp-row + .cp-row {
+  border-top: 1px dashed var(--line);
+  border-radius: 0;
+}
+.cluster-pop .cp-row .sym {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 700;
+  color: var(--text);
+  min-width: 60px;
+}
+.cluster-pop .cp-row .price {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 11.5px; color: var(--text-2);
+}
+.cluster-pop .cp-row .chg {
+  font-family: var(--mono);
+  font-size: 12.5px; font-weight: 700;
+  min-width: 60px; text-align: right;
+}
+.cluster-pop .cp-row .chg.up { color: var(--bull); }
+.cluster-pop .cp-row .chg.down { color: var(--bear); }
+.cluster-pop .cp-row .arrow {
+  color: var(--text-3);
+  font-size: 12px;
+  margin-left: 2px;
+}
+.cluster-pop .cp-compare-btn {
+  margin: 6px 14px 4px;
+  padding: 10px 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 2px 8px rgba(110,204,84,.3);
+}
+.cluster-pop .cp-compare-btn:active { opacity: .85; transform: scale(0.98); }
+.cluster-pop .cp-compare-btn svg { stroke: white; }
+
+/* === 对比 K 线页 (全屏 slide up) === */
+.compare-page {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  z-index: 36;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.32,.72,.32,1);
+}
+.compare-page.open { transform: translateY(0); }
+.cmp-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  background: var(--bg-1);
+}
+.cmp-back {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cmp-title { flex: 1; min-width: 0; }
+.cmp-title .t {
+  font-size: 15px; font-weight: 700;
+}
+.cmp-title .sub {
+  font-size: 10.5px; color: var(--text-3);
+  font-family: var(--mono);
+  margin-top: 1px;
+}
+.cmp-sort {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-3);
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.cmp-body {
+  flex: 1; overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 30px;
+}
+.cmp-body::-webkit-scrollbar { display: none; }
+
+.cmp-card {
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.cmp-card-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px 8px;
+}
+.cmp-card-head .tag {
+  font-size: 8.5px; font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: white;
+  letter-spacing: .04em;
+  flex-shrink: 0;
+}
+.cmp-card-head .sym {
+  font-family: var(--mono);
+  font-size: 13.5px; font-weight: 700;
+  color: var(--text);
+}
+.cmp-card-head .name {
+  font-size: 10.5px; color: var(--text-3);
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cmp-card-head .right {
+  display: flex; flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+}
+.cmp-card-head .price {
+  font-family: var(--mono);
+  font-size: 12.5px; font-weight: 700;
+  color: var(--text);
+}
+.cmp-card-head .chg {
+  font-family: var(--mono);
+  font-size: 10.5px; font-weight: 700;
+  margin-top: 1px;
+}
+.cmp-card-head .chg.up { color: var(--bull); }
+.cmp-card-head .chg.down { color: var(--bear); }
+.cmp-chart {
+  padding: 0 2px;
+}
+.cmp-chart svg {
+  width: 100%; height: 130px; display: block;
+}
+.cmp-chart-note {
+  font-size: 10px; color: var(--text-3);
+  font-family: var(--mono);
+  padding: 4px 16px 0;
+  display: flex; gap: 10px;
+}
+.cmp-chart-note .v {
+  color: var(--text-2);
+}
+
+/* === 自选 lens 列表 === */
+.fav-header {
+  display: flex; align-items: center;
+  padding: 14px 16px 8px;
+  margin: 0;
+  font-size: 11px; color: var(--text-3);
+}
+.fav-header .count {
+  margin-left: auto;
+  font-family: var(--mono);
+}
+.fav-list {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.fav-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.fav-row {
+  border-bottom: 1px solid var(--line);
+}
+.fav-row:hover { background: var(--bg); }
+.fav-row .tag {
+  font-size: 8.5px; font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: white;
+  letter-spacing: .04em;
+  flex-shrink: 0;
+  min-width: 28px; text-align: center;
+}
+.fav-row .info {
+  display: flex; flex-direction: column;
+  flex: 1; min-width: 0;
+}
+.fav-row .sym {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 700;
+  color: var(--text);
+}
+.fav-row .name {
+  font-size: 10.5px; color: var(--text-3);
+  margin-top: 1px;
+}
+.fav-row .right {
+  display: flex; flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.fav-row .price {
+  font-family: var(--mono);
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text);
+}
+.fav-row .chg {
+  font-family: var(--mono);
+  font-size: 10.5px; font-weight: 700;
+}
+.fav-row .chg.up { color: var(--bull); }
+.fav-row .chg.down { color: var(--bear); }
+.fav-row .arrow {
+  color: var(--text-3);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* === K 线页 (全屏 slide up) === */
+.kline-page {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  z-index: 35;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.32,.72,.32,1);
+}
+.kline-page.open { transform: translateY(0); }
+.kp-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.kp-back {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.kp-sym { flex: 1; min-width: 0; }
+.kp-sym .nm {
+  font-size: 15px; font-weight: 700;
+  font-family: var(--mono);
+}
+.kp-sym .meta {
+  font-size: 11px; color: var(--text-3); margin-top: 1px;
+}
+.kp-price {
+  text-align: right;
+}
+.kp-price .p {
+  font-size: 15px; font-weight: 700;
+  font-family: var(--mono);
+}
+.kp-price .c {
+  font-size: 11px;
+  font-family: var(--mono); font-weight: 700;
+  margin-top: 1px;
+}
+.kp-price .c.up { color: var(--bull); }
+.kp-price .c.down { color: var(--bear); }
+
+/* 时间周期选择器 */
+.kp-tf {
+  display: flex; gap: 2px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.kp-tf::-webkit-scrollbar { display: none; }
+.kp-tf .tf {
+  padding: 4px 9px;
+  font-size: 11px; font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text-3);
+  cursor: pointer;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.kp-tf .tf.active {
+  background: var(--accent);
+  color: white;
+}
+
+/* 主图区 */
+.kp-body {
+  flex: 1; overflow-y: auto;
+  scrollbar-width: none;
+}
+.kp-body::-webkit-scrollbar { display: none; }
+.kp-chart {
+  background: #fbfcf9;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+  position: relative;
+}
+.kp-chart svg {
+  width: 100%; height: 340px;
+  display: block;
+}
+.kp-tools {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: var(--mono);
+}
+.kp-tools .ind-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.kp-tools .ind-chip .sw { width: 7px; height: 2px; border-radius: 1px; }
+.kp-tools .add-ind {
+  margin-left: auto;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* AI 解读条 */
+.kp-ai {
+  margin: 14px 14px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(110,204,84,.10), rgba(37,99,235,.03));
+  border: 1px solid rgba(110,204,84,.22);
+  font-size: 12.5px; line-height: 1.55;
+  color: var(--text);
+}
+.kp-ai strong { font-weight: 700; }
+.kp-ai .lbl {
+  display: inline-block;
+  font-size: 9px; font-weight: 700;
+  color: var(--accent); letter-spacing: .12em;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* 关键价位 */
+.kp-levels {
+  margin: 14px 14px 0;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.kp-lev {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+}
+.kp-lev + .kp-lev {
+  border-top: 1px dashed var(--line);
+}
+.kp-lev .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.kp-lev .dot.r { background: var(--bear); }
+.kp-lev .dot.b { background: var(--accent); }
+.kp-lev .dot.s { background: var(--bull); }
+.kp-lev .v {
+  margin-left: auto;
+  font-family: var(--mono); font-weight: 700;
+}
+.kp-lev .dist {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--text-3);
+  margin-left: 6px;
+}
+
+/* 外链 */
+.kp-ext {
+  margin: 14px 14px 28px;
+  font-size: 11px; color: var(--text-3);
+}
+.kp-ext .row {
+  display: flex; gap: 8px;
+  margin-top: 8px;
+}
+.kp-ext .row a {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 时光机 slider */
+.time-machine {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 16px 14px;
+  margin: 0;
+}
+.tm-head {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.tm-head .ico { color: var(--info); }
+.tm-head .label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; color: var(--text-2);
+}
+.tm-head .current {
+  margin-left: auto;
+  font-size: 11px; color: var(--text); font-family: var(--mono); font-weight: 600;
+}
+.tm-slider {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+.tm-track {
+  position: absolute;
+  left: 0; right: 0;
+  height: 4px;
+  background: var(--bg-2);
+  border-radius: 2px;
+}
+.tm-progress {
+  position: absolute;
+  left: 0; height: 4px;
+  width: 85%;  /* current position */
+  background: linear-gradient(90deg, var(--bull), var(--accent));
+  border-radius: 2px;
+}
+.tm-thumb {
+  position: absolute;
+  left: 85%;
+  transform: translate(-50%, 0);
+  width: 14px; height: 14px;
+  background: white;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(110,204,84,.4);
+}
+.tm-marks {
+  display: flex; justify-content: space-between;
+  padding: 0 4px;
+  margin-top: 4px;
+  font-size: 9px; color: var(--text-3);
+  font-family: var(--mono);
+}
+.tm-events {
+  margin-top: 8px;
+  font-size: 11px; color: var(--text-2);
+  font-family: var(--mono);
+}
+.tm-events .ev {
+  padding: 2px 0;
+  display: flex; gap: 6px;
+}
+.tm-events .ev .t { color: var(--text-3); min-width: 38px; }
+.tm-events .ev .hi { color: var(--text); font-weight: 600; }
+
+/* 群组列表 */
+
+/* watch list */
+.watch-list {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 16px;
+}
+.wl-item {
+  display: flex; gap: 12px;
+  padding: 12px 0;
+}
+.wl-item + .wl-item { border-top: 1px dashed var(--line); }
+.wl-item .wl-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.wl-item .wl-dot.bear { background: var(--bear); box-shadow: 0 0 6px var(--bear); }
+.wl-item .wl-dot.ok   { background: var(--bull); box-shadow: 0 0 6px var(--bull); }
+.wl-item .wl-dot.warn { background: var(--warn); }
+.wl-item .wl-body { flex: 1; }
+.wl-item .wl-trigger {
+  font-size: 13px; font-weight: 600; line-height: 1.45;
+}
+.wl-item .wl-trigger .v {
+  font-family: var(--mono); color: var(--bear);
+}
+.wl-item .wl-trigger.ok .v { color: var(--bull); }
+.wl-item .wl-trigger.warn .v { color: var(--warn); }
+.wl-item .wl-result {
+  font-size: 11px; color: var(--text-3);
+  margin-top: 3px; line-height: 1.5;
+}
+
+/* ===================================================== */
+/* 异动 (Movers) — Focus Card + minor cards */
+/* ===================================================== */
+
+.focus-card {
+  background: linear-gradient(135deg, rgba(110,204,84,.12), rgba(37,99,235,.04));
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 16px 16px;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+.focus-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--info));
+}
+.fc-head {
+  display: flex; align-items: center; margin-bottom: 6px;
+}
+.fc-tag {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; color: var(--accent);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.fc-time { margin-left: auto; font-size: 10px; color: var(--text-3); font-family: var(--mono); }
+.fc-title {
+  font-size: 16px; font-weight: 700;
+  letter-spacing: -.01em; margin: 0 0 10px;
+  line-height: 1.35;
+}
+.fc-chart {
+  background: rgba(255,255,255,.5);
+  border: 1px solid rgba(110,204,84,.25);
+  border-radius: 10px;
+  padding: 6px 8px 4px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.fc-chart svg { width: 100%; height: 90px; display: block; }
+.fc-chart-foot {
+  display: flex; justify-content: space-between;
+  padding: 2px 4px 0;
+  font-size: 10px; color: var(--text-3); font-family: var(--mono);
+}
+.fc-chart-foot .more { color: var(--accent); font-weight: 600; }
+.fc-section { margin-bottom: 8px; }
+.fc-section-h {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .08em; color: var(--text-3);
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.fc-bullets { list-style: none; margin: 0; padding: 0; }
+.fc-bullets li {
+  font-size: 12.5px; color: var(--text-2);
+  line-height: 1.5;
+  padding: 1px 0 1px 12px;
+  position: relative;
+}
+.fc-bullets li::before {
+  content: '·'; position: absolute; left: 4px;
+  color: var(--accent); font-weight: 700;
+}
+.fc-bullets li strong { color: var(--text); font-weight: 600; }
+.fc-bullets li .up { color: var(--bull); font-weight: 600; }
+.fc-bullets li .dn { color: var(--bear); font-weight: 600; }
+
+.fc-actions {
+  display: flex; gap: 6px;
+  margin-top: 10px;
+}
+.fc-actions button {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.fc-actions button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Minor signal list */
+.minor-list {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  overflow: visible;
+}
+.minor-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px 12px 19px;
+  cursor: pointer;
+  position: relative;
+}
+.minor-row {
+  border-bottom: 1px solid var(--line);
+}
+.minor-row .strip {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.minor-row.momentum .strip { background: var(--bull); }
+.minor-row.reversal .strip { background: var(--bear); }
+.minor-row.sector .strip { background: var(--info); }
+.minor-row.volume .strip { background: var(--warn); }
+.minor-row.structure .strip { background: var(--violet); }
+.sym-logo {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 11px;
+  color: white;
+}
+.sym-logo.btc { background: linear-gradient(135deg, #f7931a, #e87b00); }
+.sym-logo.eth { background: linear-gradient(135deg, #627eea, #3c5cd6); }
+.sym-logo.sol { background: linear-gradient(135deg, #9945ff, #14f195); }
+.sym-logo.tao { background: linear-gradient(135deg, #4b6cff, #2d4dd6); }
+.sym-logo.arb { background: linear-gradient(135deg, #2d374b, #28a0f0); }
+.sym-logo.wif { background: linear-gradient(135deg, #ff8fb8, #db5a8b); }
+.sym-logo.meme { background: linear-gradient(135deg, #ff8fb8, #db5a8b); font-size: 14px; }
+.minor-row .mid { flex: 1; min-width: 0; }
+.minor-row .nm-row {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700;
+}
+.minor-row .stag {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: .06em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-family: var(--mono);
+}
+.minor-row .stag.momentum { background: rgba(46,160,67,.12); color: var(--bull); }
+.minor-row .stag.reversal { background: rgba(229,72,77,.12); color: var(--bear); }
+.minor-row .stag.sector { background: rgba(37,99,235,.12); color: var(--info); }
+.minor-row .stag.volume { background: rgba(217,140,16,.12); color: var(--warn); }
+.minor-row .stag.structure { background: rgba(124,58,237,.12); color: var(--violet); }
+.minor-row .obs {
+  font-size: 11px; color: var(--text-2);
+  margin-top: 3px; line-height: 1.4;
+}
+.minor-row .spark { width: 50px; height: 26px; flex-shrink: 0; }
+.minor-row .right { text-align: right; min-width: 64px; }
+.minor-row .right .px { font-size: 11px; font-family: var(--mono); font-weight: 600; }
+.minor-row .right .pct {
+  font-size: 11px; font-family: var(--mono); font-weight: 700;
+  margin-top: 2px;
+}
+.minor-row .right .pct.up { color: var(--bull); }
+.minor-row .right .pct.down { color: var(--bear); }
+
+/* ===================================================== */
+/* 苗头 (Brewing) — 早期模式识别 */
+/* ===================================================== */
+
+.brewing-hero {
+  background: linear-gradient(135deg, rgba(124,58,237,.10), rgba(217,140,16,.04));
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 16px;
+  margin: 0;
+}
+.brewing-hero .bh-head {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 6px;
+}
+.brewing-hero .bh-icon {
+  width: 18px; height: 18px; color: var(--violet);
+}
+.brewing-hero .bh-title {
+  font-size: 14px; font-weight: 700;
+  letter-spacing: -.01em;
+}
+.brewing-hero .bh-count {
+  margin-left: auto;
+  font-size: 11px; color: var(--violet); font-weight: 700; font-family: var(--mono);
+  background: rgba(124,58,237,.12);
+  padding: 2px 7px; border-radius: 5px;
+}
+.brewing-hero .bh-desc {
+  font-size: 12.5px; color: var(--text-2);
+  line-height: 1.5;
+}
+.brewing-hero .bh-desc strong { color: var(--text); }
+
+.pattern-card {
+  background: var(--bg-1);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.pc-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.pc-head .sym-logo { width: 28px; height: 28px; font-size: 10px; }
+.pc-head .nm {
+  font-size: 14px; font-weight: 700;
+}
+.pc-head .pattern-tag {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: .04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  background: rgba(124,58,237,.12);
+  color: var(--violet);
+}
+.pc-head .conf {
+  margin-left: auto;
+  font-size: 10px; color: var(--text-3); font-family: var(--mono);
+}
+.pc-head .conf b {
+  color: var(--violet); font-weight: 700; font-size: 12px;
+}
+.pc-title {
+  font-size: 13.5px; font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -.01em;
+  line-height: 1.4;
+}
+.pc-evidence {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 8px;
+  border: 1px dashed var(--line-2);
+}
+.pc-evidence .ev-item {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.pc-evidence .ev-item .v {
+  display: block;
+  color: var(--text); font-weight: 600;
+  font-family: var(--mono);
+  font-size: 12px;
+  margin-top: 1px;
+}
+.pc-evidence .ev-item .v.up { color: var(--bull); }
+.pc-evidence .ev-item .v.warn { color: var(--warn); }
+.pc-historical {
+  display: flex; align-items: flex-start; gap: 6px;
+  padding: 8px 10px;
+  background: rgba(124,58,237,.05);
+  border-left: 2px solid var(--violet);
+  border-radius: 0 8px 8px 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.pc-historical .icon {
+  color: var(--violet); flex-shrink: 0;
+  margin-top: 1px;
+}
+.pc-historical strong { color: var(--text); }
+.pc-historical .sim {
+  display: inline-block;
+  background: var(--violet); color: white;
+  padding: 1px 5px; border-radius: 3px;
+  font-size: 10px; font-weight: 700;
+  margin-left: 4px;
+  font-family: var(--mono);
+}
+.pc-chart-mini {
+  margin-top: 8px;
+  height: 60px;
+  width: 100%;
+}
+.pc-chart-mini svg { width: 100%; height: 100%; display: block; }
+
+/* ===================================================== */
+/* 联动 (Clusters) — 集群卡片 */
+/* ===================================================== */
+
+.cluster-card {
+  background: var(--bg-1);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 16px;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+.cluster-card .cstrip {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.cluster-card.up .cstrip { background: var(--bull); }
+.cluster-card.flat .cstrip { background: var(--text-3); }
+.cluster-card.down .cstrip { background: var(--bear); }
+.cc-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.cc-name {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .04em; color: var(--text-3);
+  text-transform: uppercase;
+}
+.cc-corr {
+  margin-left: auto;
+  font-size: 11px; font-family: var(--mono);
+  color: var(--violet); font-weight: 700;
+}
+.cc-leader {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.cc-leader .sym-logo { width: 28px; height: 28px; font-size: 10px; }
+.cc-leader .lname { font-size: 14px; font-weight: 700; }
+.cc-leader .lpct {
+  margin-left: auto;
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+}
+.cc-leader .lpct.up { color: var(--bull); }
+.cc-leader .lpct.down { color: var(--bear); }
+.cc-obs {
+  font-size: 12px; color: var(--text-2);
+  line-height: 1.5; margin-bottom: 8px;
+}
+.cc-members {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.cc-member {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--bg-2);
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.cc-member .sm { color: var(--text-2); font-weight: 700; }
+.cc-member .sp { font-weight: 700; }
+.cc-member .sp.up { color: var(--bull); }
+.cc-member .sp.down { color: var(--bear); }
+
+/* ===================================================== */
+/* 轮动 (Rotation) — 多线图 */
+/* ===================================================== */
+
+.rotation-chart {
+  background: var(--bg-1);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 8px 8px;
+  margin: 0;
+}
+.rotation-chart svg { width: 100%; height: 240px; display: block; }
+.rotation-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  padding: 10px 8px 4px;
+}
+.rotation-legend .leg {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px;
+}
+.rotation-legend .ld {
+  width: 14px; height: 2px; border-radius: 1px;
+  flex-shrink: 0;
+}
+.rotation-legend .ln { color: var(--text); }
+.rotation-legend .lp {
+  margin-left: auto;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+}
+.rotation-legend .lp.up { color: var(--bull); }
+.rotation-legend .lp.down { color: var(--bear); }
+.rotation-legend .lp.flat { color: var(--text-2); }
+
+/* ===================================================== */
+/* 舆情 (Buzz) — 社区热度 */
+/* ===================================================== */
+
+.buzz-card {
+  background: var(--bg-1);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 16px;
+  margin: 0;
+}
+.bz-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.bz-head .sym-logo { width: 30px; height: 30px; font-size: 11px; }
+.bz-info { flex: 1; min-width: 0; }
+.bz-name { font-size: 14px; font-weight: 700; }
+.bz-meta {
+  font-size: 11px; color: var(--text-3);
+  font-family: var(--mono); margin-top: 2px;
+}
+.bz-meta .up { color: var(--bull); font-weight: 700; }
+.bz-mood {
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: .05em;
+  padding: 3px 8px;
+  border-radius: 5px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.bz-mood.bull { background: rgba(46,160,67,.12); color: var(--bull); }
+.bz-mood.bear { background: rgba(229,72,77,.12); color: var(--bear); }
+.bz-mood.warn { background: rgba(217,140,16,.12); color: var(--warn); }
+.bz-mood .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor;
+}
+.bz-obs {
+  font-size: 12.5px; color: var(--text);
+  line-height: 1.5; margin-bottom: 8px;
+}
+.bz-quote {
+  padding: 8px 10px;
+  background: var(--bg);
+  border-left: 2px solid var(--text-3);
+  border-radius: 0 8px 8px 0;
+  font-size: 12px;
+  color: var(--text-2);
+  font-style: italic;
+  line-height: 1.5;
+}
+.bz-quote .src {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-family: var(--mono);
+}
+
+/* ===================================================== */
+/* 资讯 (News) — 新闻卡 */
+/* ===================================================== */
+
+.news-list {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.news-row {
+  padding: 14px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.nw-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.nw-tag {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: .08em;
+  padding: 2px 7px; border-radius: 5px;
+  font-family: var(--mono);
+}
+.nw-tag.etf { background: rgba(46,160,67,.12); color: var(--bull); }
+.nw-tag.listing { background: rgba(110,204,84,.12); color: var(--accent); }
+.nw-tag.macro { background: rgba(37,99,235,.12); color: var(--info); }
+.nw-tag.reg { background: rgba(217,140,16,.12); color: var(--warn); }
+.nw-tag.hack { background: rgba(229,72,77,.12); color: var(--bear); }
+.nw-source {
+  font-size: 10.5px; color: var(--text-3); font-family: var(--mono);
+}
+.nw-title {
+  font-size: 14px; font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 6px;
+  letter-spacing: -.01em;
+}
+.nw-impact {
+  font-size: 12px; color: var(--text-2);
+  line-height: 1.5; margin-bottom: 6px;
+}
+.nw-impact strong { color: var(--text); }
+.nw-affected {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.nw-pill {
+  font-size: 10.5px; font-family: var(--mono); font-weight: 600;
+  color: var(--text-2);
+  padding: 2px 7px;
+  background: var(--bg-2);
+  border-radius: 5px;
+}
+
+/* ===================================================== */
+/* Symbol Detail drawer */
+/* ===================================================== */
+
+.drawer {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  z-index: 30;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .28s cubic-bezier(.32,.72,.32,1);
+}
+.drawer.open { transform: translateY(0); }
+.dr-head {
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.dr-back {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+}
+.dr-sym { flex: 1; min-width: 0; }
+.dr-sym .nm { font-size: 16px; font-weight: 700; }
+.dr-sym .meta { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+.dr-price { text-align: right; }
+.dr-price .p { font-size: 16px; font-weight: 700; font-family: var(--mono); }
+.dr-price .c { font-size: 11px; color: var(--bull); font-family: var(--mono); margin-top: 2px; }
+
+.dr-body {
+  flex: 1; overflow-y: auto;
+  padding: 12px 14px 24px;
+  scrollbar-width: none;
+}
+.dr-body::-webkit-scrollbar { display: none; }
+
+.dr-ai-summary {
+  padding: 4px 12px;
+  border-left: 2px solid var(--accent);
+  margin-bottom: 14px;
+}
+.dr-ai-summary p {
+  margin: 0;
+  font-size: 13px; line-height: 1.55;
+}
+.dr-ai-summary p + p {
+  margin-top: 4px;
+  color: var(--text-2); font-size: 12px;
+}
+.dr-ai-summary p strong { font-weight: 700; }
+
+/* 外链交易所按钮（新版核心：我们不交易） */
+.ext-trade {
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 16px 0 8px;
+}
+.ext-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-1);
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text);
+}
+.ext-row:hover { background: var(--bg-2); }
+.ext-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: white;
+}
+.ext-icon.binance { background: linear-gradient(135deg, #f3ba2f, #d9a116); }
+.ext-icon.okx { background: linear-gradient(135deg, #1f1f1f, #444); }
+.ext-icon.bybit { background: linear-gradient(135deg, #f7a600, #cc8800); }
+.ext-info { flex: 1; }
+.ext-name { font-size: 13.5px; font-weight: 700; }
+.ext-pair { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-top: 1px; }
+.ext-arrow { color: var(--text-3); }
+
+.dr-section-h {
+  font-size: 11px; font-weight: 600;
+  color: var(--text-3);
+  margin: 18px 4px 8px;
+  letter-spacing: .04em;
+}
+
+/* mini angles */
+.mini-angles {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dm-row {
+  padding: 11px 14px;
+}
+.dm-row + .dm-row { border-top: 1px dashed var(--line); }
+.dm-head {
+  display: flex; align-items: center;
+  margin-bottom: 6px;
+}
+.dm-head .tl {
+  font-size: 11px; font-weight: 700;
+  color: var(--text-3); letter-spacing: .04em;
+  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dm-head .lk {
+  margin-left: auto;
+  font-size: 11px; color: var(--accent);
+}
+.dm-body { font-size: 12.5px; line-height: 1.55; }
+.dm-body strong { font-weight: 700; }
+.dm-body .pills {
+  margin-top: 6px;
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.dm-body .pill {
+  font-family: var(--mono); font-size: 11px;
+  background: var(--bg-2); padding: 2px 7px;
+  border-radius: 5px;
+}
+.dm-body .pill .v { font-weight: 700; }
+.dm-body .pill .v.up { color: var(--bull); }
+
+/* Key levels */
+.levels-block {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+}
+.lev-row {
+  display: flex; align-items: center;
+  padding: 10px 0;
+  font-size: 12.5px;
+}
+.lev-row + .lev-row { border-top: 1px dashed var(--line); }
+.lev-row .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 8px;
+}
+.lev-row .dot.r { background: var(--bear); }
+.lev-row .dot.b { background: var(--accent); }
+.lev-row .dot.s { background: var(--bull); }
+.lev-row .v {
+  margin-left: auto; font-family: var(--mono); font-weight: 700;
+}
+.lev-row .dist {
+  margin-left: 6px;
+  font-size: 11px; color: var(--text-3); font-weight: 400;
+}
+
+/* ===================================================== */
+/* Agent FAB */
+/* ===================================================== */
+
+.fab {
+  position: absolute;
+  right: 16px; bottom: 28px;
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #4fa83e);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9;
+  box-shadow: 0 8px 24px rgba(110,204,84,.4), 0 2px 6px rgba(0,0,0,.08);
+  border: none; cursor: pointer;
+}
+
+/* ===================================================== */
+/* Animations */
+/* ===================================================== */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.content > * { animation: fadeUp .25s ease both; }
+
+/* Hint */
+.hint {
+  color: var(--text-3);
+  font-size: 11px;
+  text-align: center;
+  margin-top: 14px;
+  font-family: var(--mono);
+  letter-spacing: .04em;
+}
+
+@media (max-width: 480px) {
+  .stage { padding: 0; }
+  .stage-header { display: none; }
+  .phone {
+    width: 100vw; height: 100vh;
+    border-radius: 0; box-shadow: none; border: none;
+  }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-header">
+    <span class="dot"></span>
+    Watchtower · 市场情报终端 · v1.0
+  </div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="right">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9a1 1 0 110 2 1 1 0 010-2zm3-2a1 1 0 110 2 1 1 0 010-2zm3-2a1 1 0 110 2 1 1 0 010-2zm3-2a1 1 0 110 2 1 1 0 010-2zm3-2a1 1 0 110 2 1 1 0 010-2zm3-2a1 1 0 110 2 1 1 0 010-2z"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 0C4.6 0 1.95 1.08 0 2.85l1.42 1.42C3 2.75 5.18 1.83 7.5 1.83s4.5.92 6.08 2.44L15 2.85C13.05 1.08 10.4 0 7.5 0zm0 3.67c-1.92 0-3.67.72-5 1.9L3.92 7c.96-.88 2.23-1.42 3.58-1.42S10.12 6.12 11.08 7l1.42-1.43c-1.33-1.18-3.08-1.9-5-1.9zm0 3.66c-.96 0-1.83.36-2.5.95L7.5 11l2.5-2.72c-.67-.59-1.54-.95-2.5-.95z"/></svg>
+        <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x=".5" y=".5" width="21" height="10" rx="2.5" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="1.5" height="4" rx="0.5" fill="currentColor" opacity=".5"/></svg>
+      </div>
+    </div>
+
+    <!-- ============= 顶部品牌条 ============= -->
+    <div class="brand-bar">
+      <div class="logo">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Watch<span class="accent">tower</span>
+      </div>
+      <span class="fg-pill">
+        <span class="num">72</span><span class="lbl">贪婪</span>
+      </span>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="搜索 symbol / 集群..." />
+      </div>
+    </div>
+
+    <!-- ============= AI 简报 ticker (滚动,点击弹出详情) ============= -->
+    <div class="brief-ticker" id="briefTicker">
+      <span class="dot"></span>
+      <span class="label">AI</span>
+      <div class="marquee-wrap">
+        <div class="marquee">
+          <!-- 内容片段 1 (会被复制一份以无缝循环) -->
+          <span class="item"><strong>风险偏好回升</strong><span class="sep">·</span>L1+Meme 同步领涨</span>
+          <span class="item">BTC 走平 <span class="v down">+0.4%</span><span class="sep">·</span>待 $108k 确认</span>
+          <span class="item">距上次 <strong>4h12m</strong><span class="sep">·</span>你不在时 BTC <span class="v down">−1.8%</span></span>
+          <span class="item">ARB 触发清仓信号<span class="sep">·</span>系统已降权</span>
+          <span class="item">稳定币净流入 <span class="v up">+$120M</span><span class="sep">·</span>抄底资金回来</span>
+          <span class="item">下一关注<span class="sep">·</span>BTC 能否跟上 $108k</span>
+          <!-- 复制一份 -->
+          <span class="item"><strong>风险偏好回升</strong><span class="sep">·</span>L1+Meme 同步领涨</span>
+          <span class="item">BTC 走平 <span class="v down">+0.4%</span><span class="sep">·</span>待 $108k 确认</span>
+          <span class="item">距上次 <strong>4h12m</strong><span class="sep">·</span>你不在时 BTC <span class="v down">−1.8%</span></span>
+          <span class="item">ARB 触发清仓信号<span class="sep">·</span>系统已降权</span>
+          <span class="item">稳定币净流入 <span class="v up">+$120M</span><span class="sep">·</span>抄底资金回来</span>
+          <span class="item">下一关注<span class="sep">·</span>BTC 能否跟上 $108k</span>
+        </div>
+      </div>
+      <span class="expand">⌃</span>
+    </div>
+
+    <!-- ============= AI 简报弹层 ============= -->
+    <div class="brief-overlay" id="briefOverlay" onclick="closeBrief()"></div>
+    <div class="brief-sheet" id="briefSheet">
+      <div class="grip"></div>
+      <div class="sheet-head">
+        <span class="h-dot"></span>
+        <h3>AI 简报</h3>
+        <span class="meta">14:23 · 2 分钟前</span>
+        <button class="close" onclick="closeBrief()" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p class="lead">
+          <strong>风险偏好正在回升。</strong>L1 集群同步突破，Meme 社区升温，BTC 走平，稳定币转流入 — 投机情绪在回来。但仍需 <strong>BTC 跟上 $108k</strong> 才能确认不是死猫跳。
+        </p>
+
+        <div class="chips">
+          <span class="chip bull">风险扩张</span>
+          <span class="chip bull">L1 突破</span>
+          <span class="chip bull">Meme 领涨</span>
+          <span class="chip info">BTC 走平</span>
+          <span class="chip warn">需确认</span>
+        </div>
+
+        <div class="sec-title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          你不在的 4 小时 12 分钟
+        </div>
+        <ul class="away-list">
+          <li>BTC <span class="v down">−1.8%</span> → 回踩 $106.2k 后反弹至 $107.4k</li>
+          <li>ARB 触发"高位放量阴线" → 系统自动降权</li>
+          <li>ETH 现货 ETF 净流入 <span class="v up">+$84M</span>，利好山寨</li>
+          <li>WIF / PEPE / BONK 24h <span class="v up">+12~18%</span>，Meme 资金归位</li>
+        </ul>
+
+        <div class="sec-title">接下来盯这 3 个信号</div>
+        <ul class="watch-list">
+          <li>
+            <div class="lead-row">BTC 能否突破 $108k 阻力</div>
+            <div class="why">突破 → 山寨行情打开；失败 → 风险偏好走弱</div>
+          </li>
+          <li>
+            <div class="lead-row">SOL 是否守住 $178.50 突破位</div>
+            <div class="why">失守 → 强反弹群可能瓦解，回到震荡</div>
+          </li>
+          <li>
+            <div class="lead-row">稳定币流入是否延续 24h</div>
+            <div class="why">持续 → 增量资金；快速回落 → 短期投机</div>
+          </li>
+        </ul>
+
+        <div class="deep-link" onclick="closeBrief(); switchLens('regime');">
+          打开"态势"看完整结构图  <span class="arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= 集群弹层 (点 Pulse Ring 圆球出) ============= -->
+    <div class="cluster-pop-overlay" id="clusterPopOverlay" onclick="closeClusterPop()"></div>
+    <div class="cluster-pop" id="clusterPop">
+      <div class="cp-grip"></div>
+      <div class="cp-head">
+        <span class="cp-dot" id="cpDot"></span>
+        <span class="cp-name" id="cpName">领涨群</span>
+        <span class="cp-pct up" id="cpPct">+14%</span>
+        <span class="cp-meta" id="cpMeta">4 个 · 24h 均值</span>
+        <button class="cp-close" onclick="closeClusterPop()" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="cp-tag" id="cpTag">点 symbol 看大 K 线 → <strong>SOLANA / L1 等</strong></div>
+      <button class="cp-compare-btn" id="cpCompareBtn" onclick="openCompareFromCluster()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/><path d="M7 17l4-6 3 4 4-7"/>
+        </svg>
+        对比这一组 K 线
+      </button>
+      <div class="cp-list" id="cpList"></div>
+    </div>
+
+    <!-- ============= Lens 横向 tab ============= -->
+    <div class="lens-tabs">
+      <span class="lens-tab" data-lens="favs">自选</span>
+      <span class="lens-tab active" data-lens="regime">态势</span>
+      <span class="lens-tab" data-lens="movers">异动</span>
+      <span class="lens-tab" data-lens="clusters">联动</span>
+      <span class="lens-tab" data-lens="rotation">轮动</span>
+      <span class="lens-tab" data-lens="brewing">苗头 <span class="new-dot"></span></span>
+      <span class="lens-tab" data-lens="buzz">舆情</span>
+      <span class="lens-tab" data-lens="news">资讯</span>
+    </div>
+
+    <!-- ============= 主内容 ============= -->
+    <div class="content">
+
+      <!-- ============= 态势 ============= -->
+      <div class="lens-page active" data-lens="regime">
+
+        <!-- Verdict -->
+        <div class="verdict neutral">
+          <div class="v-head">
+            <span class="v-tag">风险扩张</span>
+            <span class="v-conf">置信度 64%</span>
+          </div>
+          <h3>高弹性资产领涨，风险偏好回升</h3>
+          <p>跌得最狠的那批先反弹，BTC 反弹温和 — 投机情绪先回来。但需 <strong>BTC 跟上</strong> 才能确认不是死猫跳。</p>
+        </div>
+
+        <!-- Pulse Ring -->
+        <div class="ring-section">
+          <div class="ring-head">
+            <span class="ring-title">走势聚类 · 相对 BTC</span>
+            <div class="window-seg" id="ringWindowSeg">
+              <span class="wseg" data-win="1h">1h</span>
+              <span class="wseg active" data-win="24h">24h</span>
+              <span class="wseg" data-win="7d">7d</span>
+              <span class="wseg" data-win="30d">30d</span>
+            </div>
+          </div>
+          <div class="ring-sub-meta" id="ringSubMeta">
+            按 co-movement 自动分群 · <span class="hi">24h 窗口</span> · 5 个子群
+          </div>
+          <svg class="ring-svg" viewBox="0 0 320 280" id="pulseRing">
+            <defs>
+              <radialGradient id="upZoneGrad" cx="50%" cy="100%" r="100%">
+                <stop offset="0%" stop-color="rgba(46,160,67,0.10)"/>
+                <stop offset="100%" stop-color="rgba(46,160,67,0)"/>
+              </radialGradient>
+              <radialGradient id="downZoneGrad" cx="50%" cy="0%" r="100%">
+                <stop offset="0%" stop-color="rgba(229,72,77,0.07)"/>
+                <stop offset="100%" stop-color="rgba(229,72,77,0)"/>
+              </radialGradient>
+              <radialGradient id="leaderGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(46,160,67,0.55)"/>
+                <stop offset="100%" stop-color="rgba(46,160,67,0)"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 上半区: 跑赢 BTC (淡绿) / 下半区: 跑输 BTC (淡红) -->
+            <rect x="0" y="0" width="320" height="140" fill="url(#upZoneGrad)"/>
+            <rect x="0" y="140" width="320" height="140" fill="url(#downZoneGrad)"/>
+
+            <!-- 同心距离环 (脱钩程度刻度) -->
+            <circle cx="160" cy="140" r="115" fill="none" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3,4" opacity=".55"/>
+            <circle cx="160" cy="140" r="78"  fill="none" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="2,3" opacity=".4"/>
+            <circle cx="160" cy="140" r="50"  fill="none" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="2,3" opacity=".4"/>
+
+            <!-- 横轴 = 与 BTC 同步线 -->
+            <line x1="14" y1="140" x2="306" y2="140" stroke="var(--line-2)" stroke-width="0.8" stroke-dasharray="4,3" opacity=".7"/>
+
+            <!-- 半区方向标 -->
+            <text x="18" y="20" font-size="10" font-weight="700" fill="var(--bull)" opacity=".95">↑ 跑赢 BTC</text>
+            <text x="18" y="272" font-size="10" font-weight="700" fill="var(--text-3)" opacity=".9">↓ 跑输 BTC</text>
+            <text x="302" y="135" text-anchor="end" font-size="8.5" fill="var(--text-3)" font-family="SF Mono, monospace" opacity=".8">与 BTC 同步</text>
+
+            <!-- BTC (中心基准) -->
+            <circle cx="160" cy="140" r="32" fill="var(--text)" opacity=".92"/>
+            <text x="160" y="138" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">BTC</text>
+            <text id="btcPct" x="160" y="152" text-anchor="middle" fill="rgba(255,255,255,.72)" font-size="9" font-family="SF Mono, monospace">+0.4%</text>
+
+            <!-- 群组容器 (按时间窗口切换) -->
+            <g id="ringClusters"></g>
+          </svg>
+
+          <div class="ring-foot" id="ringFoot"><strong>领涨群（WIF / PEPE / BONK）涨得最猛 — 投机情绪在回来</strong>。仅 TRX 系跟不上，资金还没轮到它们。</div>
+
+          <!-- 一行图例 -->
+          <div class="ring-legend">
+            <span class="lg-item"><span class="axis-up">↑</span> 上半区 = 跑赢 BTC</span>
+            <span class="lg-item"><span class="axis-down">↓</span> 下半区 = 跑输 BTC</span>
+            <span class="lg-item"><span class="swatch dashed"></span> 离中心越远 = 走势越脱钩</span>
+            <span class="lg-item"><span class="swatch big"></span><span class="swatch small"></span> 球越大 = 群强度越高</span>
+          </div>
+        </div>
+
+        <!-- 时光机 (新) — Pulse Ring 的演化 -->
+        <div class="time-machine">
+          <div class="tm-head">
+            <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span class="label">时光机 · 拖动看结构演化</span>
+            <span class="current">现在</span>
+          </div>
+          <div class="tm-slider">
+            <div class="tm-track"></div>
+            <div class="tm-progress"></div>
+            <div class="tm-thumb"></div>
+          </div>
+          <div class="tm-marks">
+            <span>−24h</span><span>−18h</span><span>−12h</span><span>−6h</span><span>−3h</span><span>NOW</span>
+          </div>
+          <div class="tm-events">
+            <div class="ev"><span class="t">12:30</span><span>WIF <span class="hi">领涨群</span> 成形 (4 symbols clustered)</span></div>
+            <div class="ev"><span class="t">11:05</span><span>SOL 突破 $178.50, 加入 <span class="hi">强反弹群</span></span></div>
+            <div class="ev"><span class="t">10:18</span><span>ARB 离开 <span class="hi">稳健群</span> → 进入"落后" — 退潮前兆</span></div>
+          </div>
+        </div>
+
+
+        <!-- 盯什么 -->
+        <div class="section-h">
+          <span>接下来盯这 3 个信号</span>
+        </div>
+        <div class="watch-list">
+          <div class="wl-item">
+            <div class="wl-dot ok"></div>
+            <div class="wl-body">
+              <div class="wl-trigger ok">BTC 跟上、突破 <span class="v">$108,000</span></div>
+              <div class="wl-result">→ 确认反转，结构性 risk-on</div>
+            </div>
+          </div>
+          <div class="wl-item">
+            <div class="wl-dot warn"></div>
+            <div class="wl-body">
+              <div class="wl-trigger warn">山寨涨幅 <span class="v">连续两天萎缩</span></div>
+              <div class="wl-result">→ 死猫跳，高 beta 准备撤离</div>
+            </div>
+          </div>
+          <div class="wl-item">
+            <div class="wl-dot bear"></div>
+            <div class="wl-body">
+              <div class="wl-trigger">BTC 跌破前低 <span class="v">$103,000</span></div>
+              <div class="wl-result">→ 假反弹，避险继续</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============= 异动 ============= -->
+      <div class="lens-page" data-lens="movers">
+
+        <!-- Focus Card -->
+        <div class="focus-card" onclick="openDrawer()">
+          <div class="fc-head">
+            <span class="fc-tag">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.7 5.7 1.9-5.7 1.9L12 17.2l-1.9-5.7L4.4 9.6l5.7-1.9z"/></svg>
+              AI FOCUS · 当前最值得关注
+            </span>
+            <span class="fc-time">2m ago</span>
+          </div>
+          <h3 class="fc-title">SOL 突破 + L1 集群协同 → 结构性 momentum</h3>
+
+          <!-- mini K线 视觉证据 -->
+          <div class="fc-chart" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 320 90" preserveAspectRatio="none">
+              <line x1="0" y1="55" x2="320" y2="55" stroke="#6ECC54" stroke-width="0.6" stroke-dasharray="3,3" opacity=".65"/>
+              <text x="6" y="52" fill="#6ECC54" font-size="9" font-family="SF Mono, monospace" font-weight="600">178.50</text>
+              <line x1="13" y1="65" x2="13" y2="76" stroke="#2ea043" stroke-width="0.8"/><rect x="10" y="70" width="6" height="3" fill="#2ea043"/>
+              <line x1="26" y1="63" x2="26" y2="74" stroke="#2ea043" stroke-width="0.8"/><rect x="23" y="67" width="6" height="3" fill="#2ea043"/>
+              <line x1="39" y1="65" x2="39" y2="76" stroke="#e5484d" stroke-width="0.8"/><rect x="36" y="67" width="6" height="5" fill="#e5484d"/>
+              <line x1="52" y1="71" x2="52" y2="83" stroke="#e5484d" stroke-width="0.8"/><rect x="49" y="74" width="6" height="6" fill="#e5484d"/>
+              <line x1="65" y1="74" x2="65" y2="83" stroke="#2ea043" stroke-width="0.8"/><rect x="62" y="76" width="6" height="5" fill="#2ea043"/>
+              <line x1="78" y1="67" x2="78" y2="76" stroke="#2ea043" stroke-width="0.8"/><rect x="75" y="70" width="6" height="5" fill="#2ea043"/>
+              <line x1="91" y1="63" x2="91" y2="73" stroke="#2ea043" stroke-width="0.8"/><rect x="88" y="66" width="6" height="4" fill="#2ea043"/>
+              <line x1="104" y1="58" x2="104" y2="67" stroke="#2ea043" stroke-width="0.8"/><rect x="101" y="61" width="6" height="3" fill="#2ea043"/>
+              <line x1="117" y1="60" x2="117" y2="72" stroke="#e5484d" stroke-width="0.8"/><rect x="114" y="62" width="6" height="5" fill="#e5484d"/>
+              <line x1="130" y1="62" x2="130" y2="73" stroke="#e5484d" stroke-width="0.8"/><rect x="127" y="66" width="6" height="5" fill="#e5484d"/>
+              <line x1="143" y1="65" x2="143" y2="77" stroke="#e5484d" stroke-width="0.8"/><rect x="140" y="71" width="6" height="5" fill="#e5484d"/>
+              <line x1="156" y1="69" x2="156" y2="81" stroke="#2ea043" stroke-width="0.8"/><rect x="153" y="71" width="6" height="5" fill="#2ea043"/>
+              <line x1="169" y1="60" x2="169" y2="71" stroke="#2ea043" stroke-width="0.8"/><rect x="166" y="62" width="6" height="9" fill="#2ea043"/>
+              <line x1="182" y1="58" x2="182" y2="67" stroke="#2ea043" stroke-width="0.8"/><rect x="179" y="60" width="6" height="3" fill="#2ea043"/>
+              <rect x="194" y="3" width="11" height="85" fill="rgba(110,204,84,0.10)"/>
+              <line x1="198" y1="46" x2="198" y2="60" stroke="#2ea043" stroke-width="1"/><rect x="194" y="50" width="8" height="11" fill="#2ea043"/>
+              <line x1="211" y1="41" x2="211" y2="50" stroke="#2ea043" stroke-width="0.8"/><rect x="208" y="44" width="6" height="5" fill="#2ea043"/>
+              <line x1="224" y1="35" x2="224" y2="45" stroke="#2ea043" stroke-width="0.8"/><rect x="221" y="37" width="6" height="7" fill="#2ea043"/>
+              <line x1="237" y1="35" x2="237" y2="44" stroke="#e5484d" stroke-width="0.8"/><rect x="234" y="37" width="6" height="3" fill="#e5484d"/>
+              <line x1="250" y1="29" x2="250" y2="41" stroke="#2ea043" stroke-width="0.8"/><rect x="247" y="32" width="6" height="7" fill="#2ea043"/>
+              <line x1="263" y1="27" x2="263" y2="35" stroke="#2ea043" stroke-width="0.8"/><rect x="260" y="29" width="6" height="4" fill="#2ea043"/>
+              <line x1="276" y1="22" x2="276" y2="32" stroke="#2ea043" stroke-width="0.8"/><rect x="273" y="25" width="6" height="4" fill="#2ea043"/>
+              <line x1="289" y1="19" x2="289" y2="28" stroke="#e5484d" stroke-width="0.8"/><rect x="286" y="23" width="6" height="3" fill="#e5484d"/>
+              <line x1="302" y1="15" x2="302" y2="25" stroke="#2ea043" stroke-width="0.8"/><rect x="299" y="18" width="6" height="5" fill="#2ea043"/>
+              <line x1="0" y1="18" x2="305" y2="18" stroke="#2ea043" stroke-width="0.4" stroke-dasharray="1,2" opacity=".5"/>
+              <rect x="282" y="11" width="36" height="13" fill="#2ea043" rx="2"/>
+              <text x="300" y="20" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Mono, monospace" font-weight="600">184.32</text>
+            </svg>
+            <div class="fc-chart-foot">
+              <span>SOL/USDT · 15m · 24h</span>
+              <span class="more">展开完整分析 →</span>
+            </div>
+          </div>
+
+          <div class="fc-section">
+            <div class="fc-section-h">为什么值得看</div>
+            <ul class="fc-bullets">
+              <li>5m 量能 <strong>4×</strong>，突破 $178.50 有效</li>
+              <li><strong>TON / APT / SUI</strong> 同步突破 (相关性 0.87)</li>
+              <li>资金费率刚转正 — 多头力量回归</li>
+            </ul>
+          </div>
+
+          <div class="fc-actions">
+            <button class="primary" onclick="event.stopPropagation(); openDrawer()">详细分析</button>
+            <button onclick="event.stopPropagation()">设提醒</button>
+            <button onclick="event.stopPropagation()">让 Agent 跟踪</button>
+          </div>
+        </div>
+
+        <!-- Minor signals -->
+        <div class="section-h">
+          <span>背景观察</span>
+          <span class="badge">4</span>
+        </div>
+        <div class="minor-list">
+          <div class="minor-row sector" onclick="openDrawer()">
+            <div class="strip"></div>
+            <div class="sym-logo meme">🐸</div>
+            <div class="mid">
+              <div class="nm-row">Meme 板块 <span class="stag sector">轮动</span></div>
+              <div class="obs">资金从 L1 流向 Meme · 社交提及 +180%</div>
+            </div>
+            <svg class="spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,26 8,24 16,22 24,18 32,13 40,8 48,5 60,3" fill="none" stroke="#2ea043" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <div class="right"><div class="px">板块</div><div class="pct up">+6.2%</div></div>
+          </div>
+          <div class="minor-row reversal" onclick="openDrawer()">
+            <div class="strip"></div>
+            <div class="sym-logo arb">ARB</div>
+            <div class="mid">
+              <div class="nm-row">ARB <span class="stag reversal">反转</span></div>
+              <div class="obs">$0.745 触发清算瀑布，卖出量 3.2× 平常</div>
+            </div>
+            <svg class="spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,8 8,9 16,7 24,12 32,17 40,22 48,26 60,29" fill="none" stroke="#e5484d" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <div class="right"><div class="px">$0.728</div><div class="pct down">−5.1%</div></div>
+          </div>
+          <div class="minor-row volume" onclick="openDrawer()">
+            <div class="strip"></div>
+            <div class="sym-logo tao">TAO</div>
+            <div class="mid">
+              <div class="nm-row">TAO <span class="stag volume">量能</span></div>
+              <div class="obs">成交量 +680% 价格走平 — 安静吸筹</div>
+            </div>
+            <svg class="spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,17 8,18 16,15 24,17 32,14 40,16 48,13 60,12" fill="none" stroke="#d98c10" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <div class="right"><div class="px">$472.10</div><div class="pct up">+2.8%</div></div>
+          </div>
+          <div class="minor-row structure" onclick="openDrawer()">
+            <div class="strip"></div>
+            <div class="sym-logo btc">₿</div>
+            <div class="mid">
+              <div class="nm-row">BTC.D 主导率 <span class="stag structure">结构</span></div>
+              <div class="obs">连续 3h 走弱 · 早期山寨季信号</div>
+            </div>
+            <svg class="spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,10 8,11 16,13 24,14 32,16 40,17 48,19 60,21" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <div class="right"><div class="px">52.4%</div><div class="pct down">−0.6%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============= 联动 ============= -->
+      <div class="lens-page" data-lens="clusters">
+        <div class="section-h"><span>正在形成的联动集群</span><span class="badge">4</span></div>
+
+        <div class="cluster-card up" onclick="openDrawer()">
+          <div class="cstrip"></div>
+          <div class="cc-head">
+            <span class="cc-name">L1 动量集群</span>
+            <span class="cc-corr">相关性 0.87</span>
+          </div>
+          <div class="cc-leader">
+            <div class="sym-logo sol">SOL</div>
+            <div class="lname">SOL · 领涨</div>
+            <div class="lpct up">+8.4%</div>
+          </div>
+          <div class="cc-obs">协同突破 — 资金从 BTC 旋转到大盘 L1。不是 SOL 单点行情。</div>
+          <div class="cc-members">
+            <div class="cc-member"><span class="sm">TON</span><span class="sp up">+6.2%</span></div>
+            <div class="cc-member"><span class="sm">APT</span><span class="sp up">+5.1%</span></div>
+            <div class="cc-member"><span class="sm">SUI</span><span class="sp up">+4.8%</span></div>
+            <div class="cc-member"><span class="sm">SEI</span><span class="sp up">+3.9%</span></div>
+          </div>
+        </div>
+
+        <div class="cluster-card up">
+          <div class="cstrip"></div>
+          <div class="cc-head">
+            <span class="cc-name">Meme 集体上涨</span>
+            <span class="cc-corr">相关性 0.92</span>
+          </div>
+          <div class="cc-leader">
+            <div class="sym-logo wif">WIF</div>
+            <div class="lname">WIF · 领涨</div>
+            <div class="lpct up">+22.8%</div>
+          </div>
+          <div class="cc-obs">散户风险偏好驱动一篮子。成交量和社交提及量同步抬升。</div>
+          <div class="cc-members">
+            <div class="cc-member"><span class="sm">PEPE</span><span class="sp up">+14.2%</span></div>
+            <div class="cc-member"><span class="sm">BONK</span><span class="sp up">+11.0%</span></div>
+            <div class="cc-member"><span class="sm">MOG</span><span class="sp up">+9.4%</span></div>
+            <div class="cc-member"><span class="sm">DOGE</span><span class="sp up">+6.1%</span></div>
+          </div>
+        </div>
+
+        <div class="cluster-card up">
+          <div class="cstrip"></div>
+          <div class="cc-head">
+            <span class="cc-name">AI 安静吸筹</span>
+            <span class="cc-corr">相关性 0.78</span>
+          </div>
+          <div class="cc-leader">
+            <div class="sym-logo tao">TAO</div>
+            <div class="lname">TAO · 领涨</div>
+            <div class="lpct up">+2.8%</div>
+          </div>
+          <div class="cc-obs">高量低波动 — 聪明钱在建仓，价格还没动。</div>
+          <div class="cc-members">
+            <div class="cc-member"><span class="sm">FET</span><span class="sp up">+3.1%</span></div>
+            <div class="cc-member"><span class="sm">RNDR</span><span class="sp up">+2.9%</span></div>
+            <div class="cc-member"><span class="sm">AGIX</span><span class="sp up">+2.4%</span></div>
+          </div>
+        </div>
+
+        <div class="cluster-card down">
+          <div class="cstrip"></div>
+          <div class="cc-head">
+            <span class="cc-name">L2 集体走弱</span>
+            <span class="cc-corr">相关性 0.85</span>
+          </div>
+          <div class="cc-leader">
+            <div class="sym-logo arb">ARB</div>
+            <div class="lname">ARB · 领跌</div>
+            <div class="lpct down">−5.1%</div>
+          </div>
+          <div class="cc-obs">清算瀑布扩散 — 单一叙事事件触发，相关性抬升。</div>
+          <div class="cc-members">
+            <div class="cc-member"><span class="sm">OP</span><span class="sp down">−4.2%</span></div>
+            <div class="cc-member"><span class="sm">MATIC</span><span class="sp down">−3.8%</span></div>
+            <div class="cc-member"><span class="sm">STRK</span><span class="sp down">−3.1%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============= 轮动 ============= -->
+      <div class="lens-page" data-lens="rotation">
+        <div class="rotation-chart">
+          <svg viewBox="0 0 320 230" preserveAspectRatio="none">
+            <line x1="30" y1="20" x2="30" y2="210" stroke="#e3e8db" stroke-width="0.5"/>
+            <line x1="30" y1="210" x2="290" y2="210" stroke="#e3e8db" stroke-width="0.5"/>
+            <line x1="30" y1="35" x2="290" y2="35" stroke="#e3e8db" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <text x="26" y="38" text-anchor="end" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">+18%</text>
+            <line x1="30" y1="95" x2="290" y2="95" stroke="#e3e8db" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <text x="26" y="98" text-anchor="end" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">+9%</text>
+            <line x1="30" y1="156" x2="290" y2="156" stroke="#161a13" stroke-width="1.2" stroke-dasharray="4,3" opacity=".55"/>
+            <text x="26" y="159" text-anchor="end" fill="#161a13" font-size="9" font-family="SF Mono, monospace" font-weight="700">BTC</text>
+            <line x1="30" y1="190" x2="290" y2="190" stroke="#e3e8db" stroke-width="0.5" stroke-dasharray="2,3"/>
+            <text x="26" y="193" text-anchor="end" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">−5%</text>
+
+            <polyline points="30,156 67,142 104,122 142,102 179,75 216,54 253,41 290,33" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="33" r="2.6" fill="#f59e0b"/>
+            <polyline points="30,156 67,149 104,142 142,136 179,129 216,122 253,119 290,116" fill="none" stroke="#6ECC54" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="116" r="2.6" fill="#6ECC54"/>
+            <polyline points="30,156 67,153 104,149 142,146 179,142 216,138 253,134 290,132" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="132" r="2.6" fill="#7c3aed"/>
+            <polyline points="30,156 67,153 104,149 142,154 179,153 216,151 253,152 290,153" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="153" r="2.6" fill="#06b6d4"/>
+            <polyline points="30,156 67,158 104,159 142,158 179,159 216,160 253,161 290,161" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="161" r="2.6" fill="#2563eb"/>
+            <polyline points="30,156 67,158 104,161 142,165 179,168 216,172 253,176 290,179" fill="none" stroke="#ec4899" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="179" r="2.6" fill="#ec4899"/>
+            <polyline points="30,156 67,163 104,170 142,176 179,182 216,187 253,191 290,195" fill="none" stroke="#6b7280" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="290" cy="195" r="2.6" fill="#6b7280"/>
+
+            <text x="30" y="222" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">−24h</text>
+            <text x="95" y="222" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">−18h</text>
+            <text x="160" y="222" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">−12h</text>
+            <text x="225" y="222" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">−6h</text>
+            <text x="290" y="222" text-anchor="end" fill="#161a13" font-size="9" font-family="SF Mono, monospace" font-weight="600">现在</text>
+          </svg>
+          <div class="rotation-legend">
+            <div class="leg"><span class="ld" style="background:#f59e0b"></span><span class="ln">Meme</span><span class="lp up">+18.1%</span></div>
+            <div class="leg"><span class="ld" style="background:#6ECC54"></span><span class="ln">AI</span><span class="lp up">+5.9%</span></div>
+            <div class="leg"><span class="ld" style="background:#7c3aed"></span><span class="ln">DePIN</span><span class="lp up">+3.5%</span></div>
+            <div class="leg"><span class="ld" style="background:#06b6d4"></span><span class="ln">L2</span><span class="lp flat">+0.5%</span></div>
+            <div class="leg"><span class="ld" style="background:#2563eb"></span><span class="ln">L1</span><span class="lp flat">−0.7%</span></div>
+            <div class="leg"><span class="ld" style="background:#ec4899"></span><span class="ln">DeFi</span><span class="lp down">−3.4%</span></div>
+            <div class="leg"><span class="ld" style="background:#6b7280"></span><span class="ln">Gaming</span><span class="lp down">−5.7%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============= 苗头 (NEW) ============= -->
+      <div class="lens-page" data-lens="brewing">
+
+        <div class="brewing-hero">
+          <div class="bh-head">
+            <svg class="bh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span class="bh-title">早期模式识别</span>
+            <span class="bh-count">4 个苗头</span>
+          </div>
+          <div class="bh-desc">AI 在价格还没动之前，捕捉这些<strong>历史上常出现在突破前 24-48h</strong>的结构性信号。每条都附历史相似事件 + 当时的后续走势。</div>
+        </div>
+
+        <!-- Pattern 1: TAO 安静吸筹 -->
+        <div class="pattern-card" onclick="openDrawer()">
+          <div class="pc-head">
+            <div class="sym-logo tao">TAO</div>
+            <div class="nm">TAO</div>
+            <span class="pattern-tag">安静吸筹</span>
+            <span class="conf"><b>84%</b> 相似</span>
+          </div>
+          <h3 class="pc-title">高量低波动模式 — 价格未动，但买盘在累积</h3>
+          <div class="pc-evidence">
+            <div class="ev-item">5m 成交量<span class="v up">+680%</span></div>
+            <div class="ev-item">价格 24h<span class="v">±0.4%</span></div>
+            <div class="ev-item">买盘占比<span class="v up">68%</span></div>
+            <div class="ev-item">大单数量<span class="v warn">+12 笔/h</span></div>
+          </div>
+          <div class="pc-historical">
+            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <div><strong>历史相似</strong>：2024-03-12 SOL 在突破前 28h 出现完全相同结构 — 量能 +720%，价格走平 — 之后 5 天上涨 <strong>+47%</strong>。<span class="sim">84% 匹配</span></div>
+          </div>
+        </div>
+
+        <!-- Pattern 2: L2 correlation breakdown -->
+        <div class="pattern-card" onclick="openDrawer()">
+          <div class="pc-head">
+            <div class="sym-logo arb">L2</div>
+            <div class="nm">L2 集群</div>
+            <span class="pattern-tag">相关性破裂</span>
+            <span class="conf"><b>72%</b> 相似</span>
+          </div>
+          <h3 class="pc-title">ARB / OP / MATIC 30天相关性从 0.85 → 0.42</h3>
+          <div class="pc-evidence">
+            <div class="ev-item">30d 相关性<span class="v">0.85 → 0.42</span></div>
+            <div class="ev-item">分歧期<span class="v warn">12 小时</span></div>
+            <div class="ev-item">ARB 单独走弱<span class="v" style="color:var(--bear)">−5.1%</span></div>
+            <div class="ev-item">OP/MATIC<span class="v" style="color:var(--bear)">−3.5% 平均</span></div>
+          </div>
+          <div class="pc-historical">
+            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <div><strong>历史相似</strong>：相关性破裂通常发生在板块叙事更替前。2024 年 Q3 L2 板块出现类似破裂后，板块 30 天内 <strong>−18%</strong>，资金流向 L1。<span class="sim">72% 匹配</span></div>
+          </div>
+        </div>
+
+        <!-- Pattern 3: BTC.D structural break -->
+        <div class="pattern-card" onclick="openDrawer()">
+          <div class="pc-head">
+            <div class="sym-logo btc">₿</div>
+            <div class="nm">BTC.D</div>
+            <span class="pattern-tag">结构突破</span>
+            <span class="conf"><b>91%</b> 相似</span>
+          </div>
+          <h3 class="pc-title">3 个早期山寨季信号同时出现</h3>
+          <div class="pc-evidence">
+            <div class="ev-item">BTC.D 连续<span class="v" style="color:var(--bear)">−0.6% × 3h</span></div>
+            <div class="ev-item">稳定币 4h<span class="v up">+$240M</span></div>
+            <div class="ev-item">山寨广度<span class="v up">62% 跑赢 24h MA</span></div>
+            <div class="ev-item">ETH/BTC<span class="v up">+1.8%</span></div>
+          </div>
+          <div class="pc-historical">
+            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <div><strong>历史相似</strong>：4 项指标同时确认的山寨季信号在过去 3 年只出现过 5 次，<strong>4 次成功</strong>预测了 21-45 天的山寨季行情 (山寨平均 <strong>+62%</strong>)。<span class="sim">91% 匹配</span></div>
+          </div>
+        </div>
+
+        <!-- Pattern 4: WIF whale + social combo -->
+        <div class="pattern-card" onclick="openDrawer()">
+          <div class="pc-head">
+            <div class="sym-logo wif">WIF</div>
+            <div class="nm">WIF</div>
+            <span class="pattern-tag">鲸鱼 + 社交叠加</span>
+            <span class="conf"><b>76%</b> 相似</span>
+          </div>
+          <h3 class="pc-title">鲸鱼累积 + 社交关注度激增 — 突破前夜常见组合</h3>
+          <div class="pc-evidence">
+            <div class="ev-item">8 位数地址<span class="v up">+$4M (6h)</span></div>
+            <div class="ev-item">社交提及<span class="v up">+180%</span></div>
+            <div class="ev-item">CEX 净流出<span class="v warn">−$12M</span></div>
+            <div class="ev-item">情绪倾向<span class="v up">极度看多</span></div>
+          </div>
+          <div class="pc-historical">
+            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <div><strong>历史相似</strong>：WIF 自身 30 天前出现完全相同的鲸鱼+社交组合 — 之后 4 天上涨 <strong>+120%</strong>，是同样的脚本在重演。<span class="sim">76% 匹配</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============= 舆情 ============= -->
+      <div class="lens-page" data-lens="buzz">
+
+        <div class="buzz-card" onclick="openDrawer()">
+          <div class="bz-head">
+            <div class="sym-logo wif">WIF</div>
+            <div class="bz-info">
+              <div class="bz-name">WIF</div>
+              <div class="bz-meta">提及量 <span class="up">+180%</span> · 1h · X · Reddit</div>
+            </div>
+            <span class="bz-mood bull"><span class="dot"></span>强烈看多</span>
+          </div>
+          <div class="bz-obs">"狗帽"新叙事在浮现。鲸鱼钱包活动引发讨论。</div>
+          <div class="bz-quote">
+            "WIF 年底 $5，这波才刚开始 🚀"
+            <span class="src">@cryptopunk · 2.4k 赞</span>
+          </div>
+        </div>
+
+        <div class="buzz-card" onclick="openDrawer()">
+          <div class="bz-head">
+            <div class="sym-logo tao">TAO</div>
+            <div class="bz-info">
+              <div class="bz-name">TAO</div>
+              <div class="bz-meta">提及量 <span class="up">+95%</span> · 2h</div>
+            </div>
+            <span class="bz-mood warn"><span class="dot"></span>谨慎</span>
+          </div>
+          <div class="bz-obs">围绕通胀计划的争论。多空阵营分化。</div>
+          <div class="bz-quote">
+            "削减通胀就能让 TAO 一夜翻倍。但治理失灵了。"
+            <span class="src">@bittensor_dev · 1.1k 赞</span>
+          </div>
+        </div>
+
+        <div class="buzz-card" onclick="openDrawer()">
+          <div class="bz-head">
+            <div class="sym-logo arb">ARB</div>
+            <div class="bz-info">
+              <div class="bz-name">ARB</div>
+              <div class="bz-meta">提及量 <span class="up">+60%</span> · 30m</div>
+            </div>
+            <span class="bz-mood bear"><span class="dot"></span>看空</span>
+          </div>
+          <div class="bz-obs">清算瀑布引发恐慌帖。情绪急转直下。</div>
+          <div class="bz-quote">
+            "ARB 把我全爆了。L2 叙事死了。"
+            <span class="src">r/CryptoCurrency · 420 评论</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============= 资讯 ============= -->
+      <div class="lens-page" data-lens="news">
+        <div class="news-list">
+          <div class="news-row" onclick="openDrawer()">
+            <div class="nw-meta">
+              <span class="nw-tag etf">ETF</span>
+              <span class="nw-source">SEC.gov · 22 分钟前</span>
+            </div>
+            <h3 class="nw-title">SEC 批准现货 ETH ETF 增加质押条款</h3>
+            <div class="nw-impact"><strong>移除了 ETH 生态的重要悬念。</strong>ETF 资金流入有望加速，二级受益方包括 L2 和质押相关代币。</div>
+            <div class="nw-affected">
+              <span class="nw-pill">ETH</span>
+              <span class="nw-pill">ARB</span>
+              <span class="nw-pill">OP</span>
+              <span class="nw-pill">LDO</span>
+            </div>
+          </div>
+          <div class="news-row" onclick="openDrawer()">
+            <div class="nw-meta">
+              <span class="nw-tag listing">上币</span>
+              <span class="nw-source">Coinbase · 1 小时前</span>
+            </div>
+            <h3 class="nw-title">Coinbase 上架 TAO 永续合约</h3>
+            <div class="nw-impact">AI 板块流动性增强。历史上 Coinbase 衍生品上币前 48 小时通常伴随 15–25% 涨幅。</div>
+            <div class="nw-affected">
+              <span class="nw-pill">TAO</span>
+              <span class="nw-pill">FET</span>
+              <span class="nw-pill">RNDR</span>
+            </div>
+          </div>
+          <div class="news-row" onclick="openDrawer()">
+            <div class="nw-meta">
+              <span class="nw-tag macro">宏观</span>
+              <span class="nw-source">BLS · 3 小时前</span>
+            </div>
+            <h3 class="nw-title">美国 CPI 同比 3.1% · 低于预期 3.3%</h3>
+            <div class="nw-impact"><strong>偏鸽数据意外。</strong>下次会议降息概率从 38% 跃升至 64%。风险资产全线获得买盘。</div>
+            <div class="nw-affected">
+              <span class="nw-pill">BTC</span>
+              <span class="nw-pill">ETH</span>
+              <span class="nw-pill">SOL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============= 自选 ============= -->
+      <div class="lens-page" data-lens="favs">
+        <div class="fav-header">
+          <span>按 24h 表现排序</span>
+          <span class="count" id="favCount">12 个 symbol</span>
+        </div>
+        <div class="fav-list" id="favList"></div>
+      </div>
+
+    </div>
+
+    <!-- ============= K 线页 (从自选打开) ============= -->
+    <div class="kline-page" id="klinePage">
+      <div class="kp-head">
+        <button class="kp-back" onclick="closeKlinePage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="kp-sym">
+          <div class="nm" id="kpName">SOL/USDT</div>
+          <div class="meta" id="kpMeta">SOLANA · L1 公链</div>
+        </div>
+        <div class="kp-price">
+          <div class="p" id="kpPrice">$187.42</div>
+          <div class="c up" id="kpChange">+8.4% / 24h</div>
+        </div>
+      </div>
+      <div class="kp-tf" id="kpTf">
+        <span class="tf" data-tf="1m">1m</span>
+        <span class="tf" data-tf="5m">5m</span>
+        <span class="tf" data-tf="15m">15m</span>
+        <span class="tf" data-tf="1h">1h</span>
+        <span class="tf active" data-tf="4h">4h</span>
+        <span class="tf" data-tf="1D">1D</span>
+        <span class="tf" data-tf="1W">1W</span>
+      </div>
+      <div class="kp-body">
+        <div class="kp-tools">
+          <span class="ind-chip"><span class="sw" style="background:#f59e0b"></span>MA 7</span>
+          <span class="ind-chip"><span class="sw" style="background:#8b5cf6"></span>MA 25</span>
+          <span class="ind-chip"><span class="sw" style="background:#22c55e"></span>Vol</span>
+          <span class="add-ind">+ 指标</span>
+        </div>
+        <div class="kp-chart">
+          <svg id="kpChartSvg" viewBox="0 0 360 340" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="kp-ai">
+          <span class="lbl">AI</span>
+          <span id="kpAiText"><strong>动量扩张阶段。</strong>以 4× 成交量突破 $178.50 的 24h 区间。波动率偏高，现货量未完全确认。</span>
+        </div>
+
+        <div class="kp-levels" id="kpLevels">
+          <div class="kp-lev">
+            <span class="dot r"></span> 阻力
+            <span class="v">$192.40</span>
+            <span class="dist">+4.4%</span>
+          </div>
+          <div class="kp-lev">
+            <span class="dot b"></span> 突破位
+            <span class="v">$178.50</span>
+            <span class="dist">守住</span>
+          </div>
+          <div class="kp-lev">
+            <span class="dot s"></span> 支撑
+            <span class="v">$172.10</span>
+            <span class="dist">−6.6%</span>
+          </div>
+        </div>
+
+        <div class="kp-ext">
+          去交易所交易
+          <div class="row">
+            <a target="_blank" rel="noopener">Binance ›</a>
+            <a target="_blank" rel="noopener">OKX ›</a>
+            <a target="_blank" rel="noopener">Bybit ›</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= Symbol Detail Drawer ============= -->
+    <div class="drawer" id="drawer">
+      <div class="dr-head">
+        <button class="dr-back" onclick="closeDrawer()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="dr-sym">
+          <div class="nm">SOL/USDT</div>
+          <div class="meta">SOLANA · L1 公链</div>
+        </div>
+        <div class="dr-price">
+          <div class="p">$184.32</div>
+          <div class="c">+8.4% / 24h</div>
+        </div>
+      </div>
+
+      <div class="dr-body">
+
+        <!-- AI Summary -->
+        <div class="dr-ai-summary">
+          <p><strong>动量扩张阶段。</strong>以 4× 成交量突破 $178.50 的 24h 区间。</p>
+          <p>波动率偏高；现货量未完全确认这次以永续合约主导的拉升。</p>
+        </div>
+
+        <!-- 外链交易所 — 我们不交易，但帮你跳过去 -->
+        <div class="dr-section-h">如果想交易这个 symbol</div>
+        <div class="ext-trade">
+          <a class="ext-row" target="_blank" rel="noopener">
+            <div class="ext-icon binance">B</div>
+            <div class="ext-info">
+              <div class="ext-name">Binance</div>
+              <div class="ext-pair">SOL/USDT · 现货 + 永续</div>
+            </div>
+            <svg class="ext-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+          <a class="ext-row" target="_blank" rel="noopener">
+            <div class="ext-icon okx">O</div>
+            <div class="ext-info">
+              <div class="ext-name">OKX</div>
+              <div class="ext-pair">SOL/USDT · 现货 + 合约</div>
+            </div>
+            <svg class="ext-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+          <a class="ext-row" target="_blank" rel="noopener">
+            <div class="ext-icon bybit">B</div>
+            <div class="ext-info">
+              <div class="ext-name">Bybit</div>
+              <div class="ext-pair">SOL/USDT · 衍生品</div>
+            </div>
+            <svg class="ext-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+
+        <!-- 5 angles -->
+        <div class="dr-section-h">SOL · 五角度全景</div>
+        <div class="mini-angles">
+          <div class="dm-row">
+            <div class="dm-head">
+              <span class="tl">🪞 与 SOL 一起动</span>
+              <span class="lk">查看集群 →</span>
+            </div>
+            <div class="dm-body">
+              属于 <strong>L1 动量集群</strong> — 4 peer 同步突破。
+              <div class="pills">
+                <div class="pill">TON <span class="v up">+6.2%</span></div>
+                <div class="pill">APT <span class="v up">+5.1%</span></div>
+                <div class="pill">SUI <span class="v up">+4.8%</span></div>
+                <div class="pill">SEI <span class="v up">+3.9%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="dm-row">
+            <div class="dm-head">
+              <span class="tl">📰 动因解读</span>
+              <span class="lk">全部资讯 →</span>
+            </div>
+            <div class="dm-body">
+              <strong>CPI 偏鸽意外</strong> — 降息概率 38% → 64%。本轮拉升由大势驱动。
+            </div>
+          </div>
+          <div class="dm-row">
+            <div class="dm-head">
+              <span class="tl">🔥 社区情绪</span>
+              <span class="lk">更多舆情 →</span>
+            </div>
+            <div class="dm-body">
+              提及量 <strong>+45%</strong> · 情绪偏多但克制。尚无 FOMO — 仍有上行空间。
+            </div>
+          </div>
+          <div class="dm-row">
+            <div class="dm-head">
+              <span class="tl">🔄 所处大势</span>
+              <span class="lk">完整轮动 →</span>
+            </div>
+            <div class="dm-body">
+              资金从 <strong>BTC 流向 L1 山寨</strong>。L1 板块强度仅次于 Meme。
+            </div>
+          </div>
+        </div>
+
+        <!-- Key levels -->
+        <div class="dr-section-h">关键价位</div>
+        <div class="levels-block">
+          <div class="lev-row">
+            <span class="dot r"></span> 阻力
+            <span class="v">$192.40<span class="dist">+4.4%</span></span>
+          </div>
+          <div class="lev-row">
+            <span class="dot b"></span> 突破位
+            <span class="v">$178.50<span class="dist">守住</span></span>
+          </div>
+          <div class="lev-row">
+            <span class="dot s"></span> 支撑
+            <span class="v">$172.10<span class="dist">−6.6%</span></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============= 对比 K 线页 ============= -->
+    <div class="compare-page" id="comparePage">
+      <div class="cmp-head">
+        <button class="cmp-back" onclick="closeComparePage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="cmp-title">
+          <div class="t" id="cmpTitle">对比 K 线</div>
+          <div class="sub" id="cmpSub">4 个 symbol · 24h</div>
+        </div>
+        <span class="cmp-sort" id="cmpSort">按涨幅</span>
+      </div>
+      <div class="cmp-body" id="cmpBody"></div>
+    </div>
+
+    <!-- ============= Agent FAB ============= -->
+    <button class="fab" onclick="alert('Agent chat — 此处展开聊天界面')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+        <path d="M12 8l.7 2 2 .7-2 .7L12 13.4l-.7-2-2-.7 2-.7z" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="hint">8 个 lens · <strong style="color:var(--accent)">自选</strong> / 态势 / 异动 / 联动 / 轮动 / <strong style="color:var(--accent)">苗头</strong> / 舆情 / 资讯 · 点自选 → 看 K 线页</div>
+</div>
+
+<script>
+  // Lens tab switch
+  function switchLens(target) {
+    document.querySelectorAll('.lens-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.lens === target);
+    });
+    document.querySelectorAll('.lens-page').forEach(p => {
+      p.classList.toggle('active', p.dataset.lens === target);
+    });
+  }
+  document.querySelectorAll('.lens-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchLens(tab.dataset.lens));
+  });
+
+  // Brief ticker → 弹出 bottom sheet
+  function openBrief() {
+    document.getElementById('briefOverlay').classList.add('open');
+    document.getElementById('briefSheet').classList.add('open');
+  }
+  function closeBrief() {
+    document.getElementById('briefOverlay').classList.remove('open');
+    document.getElementById('briefSheet').classList.remove('open');
+  }
+  const briefTicker = document.getElementById('briefTicker');
+  if (briefTicker) briefTicker.addEventListener('click', openBrief);
+
+  function openDrawer() {
+    document.getElementById('drawer').classList.add('open');
+  }
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+  }
+
+  // ============= Symbol 价格表 (mock) =============
+  const symbolPrice = {
+    WIF:'$4.32', PEPE:'$0.0000182', BONK:'$0.0000387', MOG:'$0.00000291',
+    TAO:'$562.4', GAME:'$0.0682', FET:'$2.18', OP:'$2.85',
+    SOL:'$187.4', ARB:'$0.842', AVAX:'$38.92', INJ:'$28.34',
+    ETH:'$3982', ADA:'$0.652', LINK:'$14.82', DOT:'$7.84',
+    TRX:'$0.142', XLM:'$0.118', XRP:'$0.624',
+    RNDR:'$9.42', AGIX:'$1.18', STRK:'$1.42',
+    BNB:'$642.3', UNI:'$11.84', AAVE:'$248.6',
+    POPCAT:'$1.62', DOGE:'$0.412'
+  };
+  function memberChange(clusterPctStr, idx, total) {
+    const base = parseFloat(clusterPctStr.replace('−','-'));
+    const spread = Math.max(Math.abs(base) * 0.25, 0.4);
+    const offset = ((idx - (total - 1) / 2) / Math.max((total - 1) / 2, 1)) * spread;
+    return base + offset;
+  }
+  function fmtPct(v) {
+    const sign = v >= 0 ? '+' : '−';
+    return sign + Math.abs(v).toFixed(1) + '%';
+  }
+
+  // ============= 当前窗口 (供 cluster pop 用) =============
+  let currentWindow = '24h';
+
+  // ============= 集群弹层 open/close =============
+  let activeClusterData = null;
+  function openClusterPop(cluster) {
+    activeClusterData = cluster;
+    const symbols = cluster.members.split(' · ');
+    const isDown = cluster.pct.startsWith('−');
+
+    document.getElementById('cpDot').style.background = cluster.color;
+    document.getElementById('cpName').textContent = cluster.name;
+    const pctEl = document.getElementById('cpPct');
+    pctEl.textContent = cluster.pct;
+    pctEl.className = 'cp-pct ' + (isDown ? 'down' : 'up');
+    document.getElementById('cpMeta').textContent =
+      symbols.length + ' 个 · ' + currentWindow + ' 均值';
+    document.getElementById('cpTag').innerHTML =
+      '点 symbol 看大 K 线 →';
+
+    const listEl = document.getElementById('cpList');
+    listEl.innerHTML = '';
+    symbols.forEach((sym, i) => {
+      const chg = memberChange(cluster.pct, i, symbols.length);
+      const chgCls = chg >= 0 ? 'up' : 'down';
+      const price = symbolPrice[sym] || '—';
+      const row = document.createElement('div');
+      row.className = 'cp-row';
+      row.innerHTML = `
+        <span class="sym">${sym}</span>
+        <span class="price">${price}</span>
+        <span class="chg ${chgCls}">${fmtPct(chg)}</span>
+        <span class="arrow">›</span>
+      `;
+      row.addEventListener('click', () => {
+        closeClusterPop();
+        openDrawer();
+      });
+      listEl.appendChild(row);
+    });
+
+    // 更新 compare 按钮文案
+    const btn = document.getElementById('cpCompareBtn');
+    if (btn) {
+      btn.innerHTML = btn.innerHTML.replace(/对比[^<]*K 线/, '对比这 ' + symbols.length + ' 个 K 线');
+    }
+
+    document.getElementById('clusterPopOverlay').classList.add('open');
+    document.getElementById('clusterPop').classList.add('open');
+  }
+  function closeClusterPop() {
+    document.getElementById('clusterPopOverlay').classList.remove('open');
+    document.getElementById('clusterPop').classList.remove('open');
+  }
+
+  // ============= 对比 K 线页 =============
+  function openCompareFromCluster() {
+    if (!activeClusterData) return;
+    const data = activeClusterData;
+    closeClusterPop();
+    setTimeout(() => openComparePage(data), 200);  // 等弹层动画完一点再打开
+  }
+
+  function openComparePage(cluster) {
+    const symbols = cluster.members.split(' · ');
+    document.getElementById('cmpTitle').textContent =
+      cluster.name + ' · ' + symbols.length + ' 个对比';
+    document.getElementById('cmpSub').textContent =
+      currentWindow + ' 窗口 · 来自态势 Pulse Ring · 均值 ' + cluster.pct;
+
+    const body = document.getElementById('cmpBody');
+    body.innerHTML = '';
+
+    // 计算每个 symbol 的涨跌, 按涨幅排序 (大到小)
+    const members = symbols.map((sym, i) => ({
+      sym,
+      change: memberChange(cluster.pct, i, symbols.length)
+    }));
+    members.sort((a, b) => b.change - a.change);
+
+    members.forEach(m => {
+      const chgCls = m.change >= 0 ? 'up' : 'down';
+      const price = symbolPrice[m.sym] || '—';
+      const f = favList.find(x => x.code === m.sym);
+      const name = f ? f.name : '';
+      const tagName = f ? f.tag : (m.sym === 'BTC' ? 'L1' : '');
+      const tagBg = TAG_COLOR[tagName] || 'var(--text-3)';
+
+      const card = document.createElement('div');
+      card.className = 'cmp-card';
+      card.innerHTML = `
+        <div class="cmp-card-head">
+          ${tagName ? `<span class="tag" style="background:${tagBg}">${tagName}</span>` : ''}
+          <span class="sym">${m.sym}</span>
+          <span class="name">${name}</span>
+          <span class="right">
+            <span class="price">${price}</span>
+            <span class="chg ${chgCls}">${fmtPct(m.change)}</span>
+          </span>
+        </div>
+        <div class="cmp-chart">
+          <svg viewBox="0 0 360 130" preserveAspectRatio="none"></svg>
+        </div>
+      `;
+      body.appendChild(card);
+      renderMiniCandles(card.querySelector('svg'), m.change, m.sym);
+    });
+
+    document.getElementById('comparePage').classList.add('open');
+  }
+  function closeComparePage() {
+    document.getElementById('comparePage').classList.remove('open');
+  }
+
+  // 紧凑蜡烛图 (compare 卡用) - 不画 volume / 时间轴 / OHLC overlay
+  function renderMiniCandles(svg, trendChange, symCode) {
+    const NS = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const W = 360, H = 130;
+    const padL = 6, padR = 42, padT = 6, padB = 4;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+
+    const realPrice = parsePrice(symbolPrice[symCode]);
+    const SCALE = realPrice / 100;
+    const D = digitsFor(realPrice);
+    const fmt = v => (v * SCALE).toFixed(D);
+
+    const N = 40;
+    const cw = chartW / N;
+    const cbw = Math.max(cw * 0.66, 2);
+
+    // 生成 candles
+    let candles = [];
+    let price = 100;
+    const trendStep = trendChange / N;
+    let seed = trendChange * 31 + 7;
+    function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (let i = 0; i < N; i++) {
+      const o = price;
+      const drift = trendStep + (rand() - 0.5) * Math.max(Math.abs(trendChange) * 0.18, 1.6);
+      const c = o + drift;
+      const wickRange = Math.max(Math.abs(trendChange) * 0.14, 0.9);
+      const h = Math.max(o, c) + rand() * wickRange;
+      const l = Math.min(o, c) - rand() * wickRange;
+      candles.push({ o, h, l, c });
+      price = c;
+    }
+    let pMin = Infinity, pMax = -Infinity;
+    candles.forEach(k => { if (k.l < pMin) pMin = k.l; if (k.h > pMax) pMax = k.h; });
+    const ppad = (pMax - pMin) * 0.06;
+    pMin -= ppad; pMax += ppad;
+    const range = pMax - pMin;
+    const y = v => padT + (1 - (v - pMin) / range) * chartH;
+
+    // 横向网格 (顶/中/底 3 条)
+    for (let i = 0; i <= 2; i++) {
+      const yPos = padT + (chartH * i / 2);
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+      line.setAttribute('y1', yPos); line.setAttribute('y2', yPos);
+      line.setAttribute('stroke', '#e8eee0');
+      line.setAttribute('stroke-width', '0.5');
+      svg.appendChild(line);
+      const pv = pMax - (range * i / 2);
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', W - padR + 3); t.setAttribute('y', yPos + 3);
+      t.setAttribute('fill', '#8a9181');
+      t.setAttribute('font-size', '8');
+      t.setAttribute('font-family', 'SF Mono, monospace');
+      t.textContent = fmt(pv);
+      svg.appendChild(t);
+    }
+
+    // MA7
+    function MA(p) {
+      const r = [];
+      for (let i = 0; i < N; i++) {
+        if (i < p - 1) { r.push(null); continue; }
+        let s = 0;
+        for (let j = i - p + 1; j <= i; j++) s += candles[j].c;
+        r.push(s / p);
+      }
+      return r;
+    }
+    const ma7 = MA(7);
+
+    // 蜡烛
+    candles.forEach((k, i) => {
+      const cx = padL + cw * i + cw / 2;
+      const up = k.c >= k.o;
+      const color = up ? '#2ea043' : '#e5484d';
+      const wick = document.createElementNS(NS, 'line');
+      wick.setAttribute('x1', cx); wick.setAttribute('x2', cx);
+      wick.setAttribute('y1', y(k.h)); wick.setAttribute('y2', y(k.l));
+      wick.setAttribute('stroke', color);
+      wick.setAttribute('stroke-width', '0.9');
+      svg.appendChild(wick);
+      const bodyTop = y(Math.max(k.o, k.c));
+      const bodyH = Math.max(Math.abs(y(k.c) - y(k.o)), 1);
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', cx - cbw / 2);
+      rect.setAttribute('y', bodyTop);
+      rect.setAttribute('width', cbw);
+      rect.setAttribute('height', bodyH);
+      rect.setAttribute('fill', color);
+      svg.appendChild(rect);
+    });
+
+    // MA7 线
+    let ma7d = '', started = false;
+    ma7.forEach((v, i) => {
+      if (v === null) return;
+      const cx = padL + cw * i + cw / 2;
+      ma7d += (started ? ' L ' : 'M ') + cx.toFixed(1) + ' ' + y(v).toFixed(1);
+      started = true;
+    });
+    const ma7P = document.createElementNS(NS, 'path');
+    ma7P.setAttribute('d', ma7d);
+    ma7P.setAttribute('fill', 'none');
+    ma7P.setAttribute('stroke', '#f59e0b');
+    ma7P.setAttribute('stroke-width', '1.1');
+    svg.appendChild(ma7P);
+
+    // 当前价标
+    const last = candles[N - 1];
+    const ohlcUp = last.c >= last.o;
+    const tagColor = ohlcUp ? '#2ea043' : '#e5484d';
+    const yL = y(last.c);
+    const lineL = document.createElementNS(NS, 'line');
+    lineL.setAttribute('x1', padL); lineL.setAttribute('x2', W - padR);
+    lineL.setAttribute('y1', yL); lineL.setAttribute('y2', yL);
+    lineL.setAttribute('stroke', tagColor);
+    lineL.setAttribute('stroke-width', '0.7');
+    lineL.setAttribute('stroke-dasharray', '2,3');
+    lineL.setAttribute('opacity', '.65');
+    svg.appendChild(lineL);
+    const tag = document.createElementNS(NS, 'rect');
+    tag.setAttribute('x', W - padR + 1);
+    tag.setAttribute('y', yL - 6);
+    tag.setAttribute('width', padR - 2);
+    tag.setAttribute('height', 12);
+    tag.setAttribute('fill', tagColor);
+    tag.setAttribute('rx', 2);
+    svg.appendChild(tag);
+    const tagT = document.createElementNS(NS, 'text');
+    tagT.setAttribute('x', W - padR + (padR - 2) / 2 + 1);
+    tagT.setAttribute('y', yL + 3);
+    tagT.setAttribute('text-anchor', 'middle');
+    tagT.setAttribute('fill', 'white');
+    tagT.setAttribute('font-size', '8.5');
+    tagT.setAttribute('font-weight', '700');
+    tagT.setAttribute('font-family', 'SF Mono, monospace');
+    tagT.textContent = fmt(last.c);
+    svg.appendChild(tagT);
+  }
+
+  // ============= Pulse Ring 时间窗口数据 + 渲染 =============
+  // 颜色: 上半区跑赢 BTC 用绿系；下半区跑输用灰红
+  const ringScenarios = {
+    '1h': {
+      btc: '+0.3%',
+      sub: '过去 1 小时窗口 · 短期相关，结构尚未分化',
+      clusters: [
+        { name: '闪涨', pct: '+3.2%', x: 160, y: 50, r: 17, color: '#2ea043', leader: true, members: 'WIF · MOG · BONK' },
+        { name: '跟涨', pct: '+1.5%', x: 240, y: 100, r: 14, color: '#6ECC54', members: 'TAO · OP · FET' },
+        { name: '同步', pct: '+0.4%', x: 215, y: 138, r: 13, color: '#9bd585', members: 'SOL · ETH · ADA · LINK' },
+        { name: '弱势', pct: '−0.9%', x: 85, y: 190, r: 12, color: '#c8a3a3', members: 'ARB · INJ · TRX' }
+      ],
+      foot: '<strong>1h 噪音较大</strong>，群组尚未稳定分化。建议看 24h 才能确认结构是否成型。'
+    },
+    '24h': {
+      btc: '+0.4%',
+      sub: '过去 24 小时窗口 · 5 个稳定子群已成型',
+      clusters: [
+        { name: '领涨群', pct: '+14%', x: 160, y: 26, r: 24, color: '#2ea043', leader: true, members: 'WIF · PEPE · BONK · MOG' },
+        { name: '强反弹', pct: '+9%', x: 255, y: 72, r: 20, color: '#2ea043', members: 'TAO · GAME · FET · OP' },
+        { name: '稳健群', pct: '+5%', x: 68, y: 92, r: 17, color: '#6ECC54', members: 'SOL · ARB · AVAX · INJ' },
+        { name: '跟随', pct: '+1.2%', x: 232, y: 120, r: 13, color: '#9bd585', members: 'ETH · ADA · LINK · DOT' },
+        { name: '落后', pct: '−2.5%', x: 88, y: 218, r: 14, color: '#c08585', members: 'TRX · XLM · XRP' }
+      ],
+      foot: '<strong>领涨群（WIF / PEPE / BONK）涨得最猛 — 投机情绪在回来</strong>。仅 TRX 系跟不上，资金还没轮到它们。'
+    },
+    '7d': {
+      btc: '+6.8%',
+      sub: '过去 7 天窗口 · 板块感开始浮现',
+      clusters: [
+        { name: 'AI 板块', pct: '+38%', x: 110, y: 22, r: 24, color: '#2ea043', leader: true, members: 'TAO · FET · RNDR · AGIX' },
+        { name: 'Meme', pct: '+26%', x: 240, y: 45, r: 22, color: '#2ea043', members: 'WIF · PEPE · BONK' },
+        { name: 'L1 中枢', pct: '+14%', x: 58, y: 95, r: 18, color: '#6ECC54', members: 'SOL · AVAX · INJ' },
+        { name: 'L2', pct: '+9%', x: 250, y: 116, r: 16, color: '#9bd585', members: 'ARB · OP · STRK' },
+        { name: '蓝筹', pct: '+3.5%', x: 70, y: 175, r: 15, color: '#c4d6b0', members: 'ETH · BNB · LINK' },
+        { name: '滞涨', pct: '−4%', x: 240, y: 210, r: 14, color: '#c08585', members: 'DOGE · TRX · XLM' }
+      ],
+      foot: '<strong>AI 板块成为周线主线</strong>，TAO·FET 已脱离 BTC 节奏，独立行情成立。'
+    },
+    '30d': {
+      btc: '+18.2%',
+      sub: '过去 30 天窗口 · 月度宏观分化已极致',
+      clusters: [
+        { name: '月度龙头', pct: '+85%', x: 95, y: 22, r: 26, color: '#2ea043', leader: true, members: 'TAO · FET · RNDR' },
+        { name: 'Meme 主线', pct: '+62%', x: 245, y: 42, r: 24, color: '#2ea043', members: 'WIF · BONK · POPCAT' },
+        { name: 'L1 跟涨', pct: '+34%', x: 60, y: 95, r: 19, color: '#6ECC54', members: 'SOL · AVAX' },
+        { name: 'ETH 系', pct: '+22%', x: 250, y: 118, r: 17, color: '#9bd585', members: 'ETH · ARB · OP' },
+        { name: '横盘', pct: '+6%', x: 80, y: 175, r: 14, color: '#c4d6b0', members: 'LINK · UNI · AAVE' },
+        { name: '深度滞涨', pct: '−18%', x: 235, y: 215, r: 16, color: '#a86060', members: 'TRX · DOGE · XLM · XRP' }
+      ],
+      foot: '<strong>本月主线: AI + Meme</strong>，BTC 反而温和。月线维度，板块分化已经走到极致。'
+    }
+  };
+
+  function renderRing(winKey) {
+    const s = ringScenarios[winKey];
+    if (!s) return;
+    currentWindow = winKey;
+
+    // BTC 中心百分比
+    document.getElementById('btcPct').textContent = s.btc;
+
+    // 子meta 文案
+    const winLabel = { '1h': '1h', '24h': '24h', '7d': '7d', '30d': '30d' }[winKey];
+    document.getElementById('ringSubMeta').innerHTML =
+      `按 co-movement 自动分群 · <span class="hi">${winLabel} 窗口</span> · ${s.clusters.length} 个子群 · <span style="color:var(--accent)">点圆球看成员</span>`;
+
+    // SVG 群组 (replace innerHTML of <g id="ringClusters">)
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const g = document.getElementById('ringClusters');
+    g.innerHTML = '';
+    s.clusters.forEach(c => {
+      // 每个 cluster 包一个 <g> 便于绑定点击
+      const grp = document.createElementNS(SVG_NS, 'g');
+      grp.setAttribute('style', 'cursor:pointer');
+      grp.addEventListener('click', () => openClusterPop(c));
+
+      if (c.leader) {
+        const glow = document.createElementNS(SVG_NS, 'circle');
+        glow.setAttribute('cx', c.x); glow.setAttribute('cy', c.y);
+        glow.setAttribute('r', c.r + 8);
+        glow.setAttribute('fill', 'url(#leaderGlow)');
+        grp.appendChild(glow);
+      }
+
+      // 可点击的透明 hit ring (扩大触控区域)
+      const hit = document.createElementNS(SVG_NS, 'circle');
+      hit.setAttribute('cx', c.x); hit.setAttribute('cy', c.y);
+      hit.setAttribute('r', c.r + 6);
+      hit.setAttribute('fill', 'transparent');
+      grp.appendChild(hit);
+
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      circle.setAttribute('cx', c.x); circle.setAttribute('cy', c.y);
+      circle.setAttribute('r', c.r);
+      circle.setAttribute('fill', c.color);
+      circle.setAttribute('opacity', '.9');
+      grp.appendChild(circle);
+
+      const tName = document.createElementNS(SVG_NS, 'text');
+      tName.setAttribute('x', c.x); tName.setAttribute('y', c.y - 1);
+      tName.setAttribute('text-anchor', 'middle');
+      tName.setAttribute('fill', '#fff');
+      tName.setAttribute('font-size', c.r >= 20 ? 10 : (c.r >= 15 ? 9 : 8));
+      tName.setAttribute('font-weight', 700);
+      tName.setAttribute('pointer-events', 'none');
+      tName.textContent = c.name;
+      grp.appendChild(tName);
+
+      const tPct = document.createElementNS(SVG_NS, 'text');
+      tPct.setAttribute('x', c.x); tPct.setAttribute('y', c.y + (c.r >= 20 ? 10 : 9));
+      tPct.setAttribute('text-anchor', 'middle');
+      tPct.setAttribute('fill', '#fff');
+      tPct.setAttribute('font-size', c.r >= 20 ? 9 : 8);
+      tPct.setAttribute('font-family', 'SF Mono, monospace');
+      tPct.setAttribute('opacity', '.95');
+      tPct.setAttribute('pointer-events', 'none');
+      tPct.textContent = c.pct;
+      grp.appendChild(tPct);
+
+      g.appendChild(grp);
+    });
+
+    // 注脚
+    document.getElementById('ringFoot').innerHTML = s.foot;
+
+  }
+
+  // 段按钮 click → 切换窗口
+  document.querySelectorAll('#ringWindowSeg .wseg').forEach(seg => {
+    seg.addEventListener('click', () => {
+      document.querySelectorAll('#ringWindowSeg .wseg').forEach(s => s.classList.remove('active'));
+      seg.classList.add('active');
+      renderRing(seg.dataset.win);
+    });
+  });
+
+  // 初始渲染 (默认 24h)
+  renderRing('24h');
+
+  // ============= 自选 lens 数据 + 渲染 =============
+  const TAG_COLOR = {
+    'L1': '#6ECC54',
+    'L2': '#9bd585',
+    'Meme': '#e85d75',
+    'AI': '#7c3aed',
+    'Oracle': '#2563eb',
+    'DeFi': '#d98c10',
+    'CEX': '#22c55e',
+    'Stable': '#777',
+  };
+  const favList = [
+    { code:'WIF',  name:'dogwifhat', tag:'Meme', change:14.5 },
+    { code:'TAO',  name:'Bittensor', tag:'AI',   change:8.6 },
+    { code:'SOL',  name:'Solana',    tag:'L1',   change:8.4 },
+    { code:'FET',  name:'Fetch.ai',  tag:'AI',   change:6.2 },
+    { code:'BONK', name:'Bonk',      tag:'Meme', change:11.8 },
+    { code:'INJ',  name:'Injective', tag:'L1',   change:5.4 },
+    { code:'AVAX', name:'Avalanche', tag:'L1',   change:4.6 },
+    { code:'OP',   name:'Optimism',  tag:'L2',   change:5.1 },
+    { code:'ETH',  name:'Ethereum',  tag:'L1',   change:2.1 },
+    { code:'LINK', name:'Chainlink', tag:'Oracle',change:1.8 },
+    { code:'ARB',  name:'Arbitrum',  tag:'L2',   change:-1.2 },
+    { code:'TRX',  name:'TRON',      tag:'L1',   change:-2.5 },
+  ];
+
+  function renderFavList() {
+    const el = document.getElementById('favList');
+    if (!el) return;
+    el.innerHTML = '';
+    favList.forEach(f => {
+      const cls = f.change >= 0 ? 'up' : 'down';
+      const sign = f.change >= 0 ? '+' : '−';
+      const tagBg = TAG_COLOR[f.tag] || 'var(--text-3)';
+      const row = document.createElement('div');
+      row.className = 'fav-row';
+      row.innerHTML = `
+        <span class="tag" style="background:${tagBg}">${f.tag}</span>
+        <div class="info">
+          <span class="sym">${f.code}</span>
+          <span class="name">${f.name}</span>
+        </div>
+        <div class="right">
+          <span class="price">${symbolPrice[f.code] || '—'}</span>
+          <span class="chg ${cls}">${sign}${Math.abs(f.change).toFixed(1)}%</span>
+        </div>
+        <span class="arrow">›</span>
+      `;
+      row.addEventListener('click', () => openKlinePage(f));
+      el.appendChild(row);
+    });
+    document.getElementById('favCount').textContent = favList.length + ' 个 symbol';
+  }
+  renderFavList();
+
+  // ============= K 线页 =============
+  function openKlinePage(fav) {
+    document.getElementById('kpName').textContent = fav.code + '/USDT';
+    document.getElementById('kpMeta').textContent = fav.name + ' · ' + fav.tag;
+    document.getElementById('kpPrice').textContent = symbolPrice[fav.code] || '—';
+    const cls = fav.change >= 0 ? 'up' : 'down';
+    const sign = fav.change >= 0 ? '+' : '−';
+    const cEl = document.getElementById('kpChange');
+    cEl.className = 'c ' + cls;
+    cEl.textContent = sign + Math.abs(fav.change).toFixed(1) + '% / 24h';
+
+    // 渲染蜡烛图 (按当前 symbol 的趋势 + 价格 scale)
+    renderCandles(fav.change, fav.code);
+
+    document.getElementById('klinePage').classList.add('open');
+  }
+  function closeKlinePage() {
+    document.getElementById('klinePage').classList.remove('open');
+  }
+
+  function parsePrice(p) {
+    if (!p) return 100;
+    return parseFloat(p.replace(/[\$,]/g, '')) || 100;
+  }
+  function digitsFor(v) {
+    if (v < 0.0001) return 8;
+    if (v < 0.01)   return 6;
+    if (v < 1)      return 4;
+    if (v < 100)    return 2;
+    return 1;
+  }
+
+  // TradingView 风格蜡烛 + MA + 成交量 + 时间轴
+  function renderCandles(trendChange, symCode) {
+    const svg = document.getElementById('kpChartSvg');
+    const NS = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', '0 0 360 340');
+
+    // 按 symbol 实际价格 scale 价格刻度
+    const realPrice = parsePrice(symbolPrice[symCode]);
+    const SCALE = realPrice / 100;
+    const D = digitsFor(realPrice);
+    const fmt = v => (v * SCALE).toFixed(D);
+
+    const W = 360;
+    const padL = 8, padR = 44;
+    const ohlcY = 14;             // OHLC overlay 文字 y
+    const chartTop = 26;
+    const chartBottom = 230;      // 蜡烛主区
+    const volTop = 246;
+    const volBottom = 310;        // 成交量区
+    const timeY = 326;            // 时间标签 y
+    const chartH = chartBottom - chartTop;
+    const volH = volBottom - volTop;
+    const chartW = W - padL - padR;
+
+    const N = 40;
+    const cw = chartW / N;
+    const cbw = Math.max(cw * 0.66, 2.2);
+
+    // === 生成 candle 数据 + volume ===
+    let candles = [];
+    let price = 100;
+    const trendStep = trendChange / N;
+    let seed = trendChange * 31 + 7;
+    function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (let i = 0; i < N; i++) {
+      const o = price;
+      const drift = trendStep + (rand() - 0.5) * Math.max(Math.abs(trendChange) * 0.18, 1.6);
+      const c = o + drift;
+      const wickRange = Math.max(Math.abs(trendChange) * 0.14, 0.9);
+      const h = Math.max(o, c) + rand() * wickRange;
+      const l = Math.min(o, c) - rand() * wickRange;
+      // 成交量: 基础值 + 涨跌幅放大
+      const v = 35 + rand() * 65 + Math.abs(c - o) * 6;
+      candles.push({ o, h, l, c, v });
+      price = c;
+    }
+
+    // 价格 / 成交量范围
+    let pMin = Infinity, pMax = -Infinity;
+    candles.forEach(k => { if (k.l < pMin) pMin = k.l; if (k.h > pMax) pMax = k.h; });
+    const ppad = (pMax - pMin) * 0.06;
+    pMin -= ppad; pMax += ppad;
+    const range = pMax - pMin;
+    const y = v => chartTop + (1 - (v - pMin) / range) * chartH;
+    const vMax = Math.max.apply(null, candles.map(k => k.v));
+    const vy = v => volBottom - (v / vMax) * volH;
+
+    // MA 计算
+    function MA(period) {
+      const r = [];
+      for (let i = 0; i < N; i++) {
+        if (i < period - 1) { r.push(null); continue; }
+        let s = 0;
+        for (let j = i - period + 1; j <= i; j++) s += candles[j].c;
+        r.push(s / period);
+      }
+      return r;
+    }
+    const ma7 = MA(7);
+    const ma25 = MA(25);
+
+    // ============ 绘制 ============
+
+    // 横向网格 (价格 4 等分)
+    for (let i = 0; i <= 4; i++) {
+      const yPos = chartTop + (chartH * i / 4);
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+      line.setAttribute('y1', yPos); line.setAttribute('y2', yPos);
+      line.setAttribute('stroke', '#e8eee0');
+      line.setAttribute('stroke-width', '0.5');
+      svg.appendChild(line);
+      const pv = pMax - (range * i / 4);
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', W - padR + 3);
+      t.setAttribute('y', yPos + 3);
+      t.setAttribute('fill', '#8a9181');
+      t.setAttribute('font-size', '8.5');
+      t.setAttribute('font-family', 'SF Mono, monospace');
+      t.textContent = fmt(pv);
+      svg.appendChild(t);
+    }
+    // 成交量区 2 等分
+    for (let i = 0; i <= 2; i++) {
+      const yPos = volTop + (volH * i / 2);
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+      line.setAttribute('y1', yPos); line.setAttribute('y2', yPos);
+      line.setAttribute('stroke', '#e8eee0');
+      line.setAttribute('stroke-width', '0.5');
+      svg.appendChild(line);
+    }
+
+    // 纵向网格 (时间 5 等分)
+    for (let i = 0; i <= 5; i++) {
+      const xPos = padL + (chartW * i / 5);
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', xPos); line.setAttribute('x2', xPos);
+      line.setAttribute('y1', chartTop); line.setAttribute('y2', volBottom);
+      line.setAttribute('stroke', '#eef3e8');
+      line.setAttribute('stroke-width', '0.5');
+      svg.appendChild(line);
+    }
+
+    // 蜡烛 (主图区)
+    candles.forEach((k, i) => {
+      const cx = padL + cw * i + cw / 2;
+      const up = k.c >= k.o;
+      const color = up ? '#2ea043' : '#e5484d';
+      // wick
+      const wick = document.createElementNS(NS, 'line');
+      wick.setAttribute('x1', cx); wick.setAttribute('x2', cx);
+      wick.setAttribute('y1', y(k.h)); wick.setAttribute('y2', y(k.l));
+      wick.setAttribute('stroke', color);
+      wick.setAttribute('stroke-width', '1');
+      svg.appendChild(wick);
+      // body
+      const bodyTop = y(Math.max(k.o, k.c));
+      const bodyH = Math.max(Math.abs(y(k.c) - y(k.o)), 1);
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', cx - cbw / 2);
+      rect.setAttribute('y', bodyTop);
+      rect.setAttribute('width', cbw);
+      rect.setAttribute('height', bodyH);
+      rect.setAttribute('fill', color);
+      svg.appendChild(rect);
+    });
+
+    // MA7 线 (橙)
+    let ma7d = '', started = false;
+    ma7.forEach((v, i) => {
+      if (v === null) return;
+      const cx = padL + cw * i + cw / 2;
+      ma7d += (started ? ' L ' : 'M ') + cx.toFixed(1) + ' ' + y(v).toFixed(1);
+      started = true;
+    });
+    const ma7P = document.createElementNS(NS, 'path');
+    ma7P.setAttribute('d', ma7d);
+    ma7P.setAttribute('fill', 'none');
+    ma7P.setAttribute('stroke', '#f59e0b');
+    ma7P.setAttribute('stroke-width', '1.3');
+    ma7P.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(ma7P);
+
+    // MA25 线 (紫)
+    let ma25d = ''; started = false;
+    ma25.forEach((v, i) => {
+      if (v === null) return;
+      const cx = padL + cw * i + cw / 2;
+      ma25d += (started ? ' L ' : 'M ') + cx.toFixed(1) + ' ' + y(v).toFixed(1);
+      started = true;
+    });
+    const ma25P = document.createElementNS(NS, 'path');
+    ma25P.setAttribute('d', ma25d);
+    ma25P.setAttribute('fill', 'none');
+    ma25P.setAttribute('stroke', '#8b5cf6');
+    ma25P.setAttribute('stroke-width', '1.3');
+    ma25P.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(ma25P);
+
+    // 成交量柱
+    candles.forEach((k, i) => {
+      const cx = padL + cw * i + cw / 2;
+      const up = k.c >= k.o;
+      const color = up ? 'rgba(46,160,67,.55)' : 'rgba(229,72,77,.55)';
+      const yTop = vy(k.v);
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', cx - cbw / 2);
+      rect.setAttribute('y', yTop);
+      rect.setAttribute('width', cbw);
+      rect.setAttribute('height', volBottom - yTop);
+      rect.setAttribute('fill', color);
+      svg.appendChild(rect);
+    });
+    // 成交量 label
+    const volLbl = document.createElementNS(NS, 'text');
+    volLbl.setAttribute('x', padL + 2);
+    volLbl.setAttribute('y', volTop + 10);
+    volLbl.setAttribute('fill', '#8a9181');
+    volLbl.setAttribute('font-size', '8.5');
+    volLbl.setAttribute('font-family', 'SF Mono, monospace');
+    volLbl.textContent = 'Vol';
+    svg.appendChild(volLbl);
+
+    // OHLC overlay (左上角)
+    const last = candles[N - 1];
+    const ohlcUp = last.c >= last.o;
+    const ohlcColor = ohlcUp ? '#2ea043' : '#e5484d';
+    const labels = [
+      { lbl: 'O', val: fmt(last.o), color: '#161a13' },
+      { lbl: 'H', val: fmt(last.h), color: '#161a13' },
+      { lbl: 'L', val: fmt(last.l), color: '#161a13' },
+      { lbl: 'C', val: fmt(last.c), color: ohlcColor }
+    ];
+    let xOff = padL + 1;
+    labels.forEach(item => {
+      const t1 = document.createElementNS(NS, 'text');
+      t1.setAttribute('x', xOff); t1.setAttribute('y', ohlcY);
+      t1.setAttribute('fill', '#8a9181'); t1.setAttribute('font-size', '9');
+      t1.setAttribute('font-family', 'SF Mono, monospace');
+      t1.textContent = item.lbl;
+      svg.appendChild(t1);
+      xOff += 8;
+      const t2 = document.createElementNS(NS, 'text');
+      t2.setAttribute('x', xOff); t2.setAttribute('y', ohlcY);
+      t2.setAttribute('fill', item.color); t2.setAttribute('font-size', '9');
+      t2.setAttribute('font-family', 'SF Mono, monospace');
+      t2.setAttribute('font-weight', '700');
+      t2.textContent = item.val;
+      svg.appendChild(t2);
+      xOff += item.val.length * 5.4 + 5;
+    });
+    // MA 当前值
+    const maOff = xOff + 4;
+    const ma7V = ma7[N - 1];
+    if (ma7V != null) {
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', maOff); t.setAttribute('y', ohlcY);
+      t.setAttribute('fill', '#f59e0b');
+      t.setAttribute('font-size', '9');
+      t.setAttribute('font-family', 'SF Mono, monospace');
+      t.textContent = 'MA7 ' + fmt(ma7V);
+      svg.appendChild(t);
+    }
+    const ma25V = ma25[N - 1];
+    if (ma25V != null) {
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', maOff + 64); t.setAttribute('y', ohlcY);
+      t.setAttribute('fill', '#8b5cf6');
+      t.setAttribute('font-size', '9');
+      t.setAttribute('font-family', 'SF Mono, monospace');
+      t.textContent = 'MA25 ' + fmt(ma25V);
+      svg.appendChild(t);
+    }
+
+    // 时间轴标签
+    const timeLabels = ['04:00', '08:00', '12:00', '16:00', '20:00', 'NOW'];
+    timeLabels.forEach((tl, i) => {
+      const xPos = padL + (chartW * i / 5);
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', xPos);
+      t.setAttribute('y', timeY);
+      t.setAttribute('text-anchor', i === 0 ? 'start' : (i === 5 ? 'end' : 'middle'));
+      t.setAttribute('fill', '#8a9181');
+      t.setAttribute('font-size', '8.5');
+      t.setAttribute('font-family', 'SF Mono, monospace');
+      t.textContent = tl;
+      svg.appendChild(t);
+    });
+
+    // 当前价格虚线 + 价标
+    const yL = y(last.c);
+    const lineL = document.createElementNS(NS, 'line');
+    lineL.setAttribute('x1', padL); lineL.setAttribute('x2', W - padR);
+    lineL.setAttribute('y1', yL); lineL.setAttribute('y2', yL);
+    lineL.setAttribute('stroke', ohlcColor);
+    lineL.setAttribute('stroke-width', '0.8');
+    lineL.setAttribute('stroke-dasharray', '2,3');
+    lineL.setAttribute('opacity', '.7');
+    svg.appendChild(lineL);
+    const tag = document.createElementNS(NS, 'rect');
+    tag.setAttribute('x', W - padR + 1);
+    tag.setAttribute('y', yL - 7);
+    tag.setAttribute('width', padR - 2);
+    tag.setAttribute('height', 14);
+    tag.setAttribute('fill', ohlcColor);
+    tag.setAttribute('rx', 2);
+    svg.appendChild(tag);
+    const tagT = document.createElementNS(NS, 'text');
+    tagT.setAttribute('x', W - padR + (padR - 2) / 2 + 1);
+    tagT.setAttribute('y', yL + 3);
+    tagT.setAttribute('text-anchor', 'middle');
+    tagT.setAttribute('fill', 'white');
+    tagT.setAttribute('font-size', '9');
+    tagT.setAttribute('font-weight', '700');
+    tagT.setAttribute('font-family', 'SF Mono, monospace');
+    tagT.textContent = fmt(last.c);
+    svg.appendChild(tagT);
+  }
+
+  // 周期按钮 (只切样式, prototype 暂不重画图)
+  document.querySelectorAll('#kpTf .tf').forEach(tf => {
+    tf.addEventListener('click', () => {
+      document.querySelectorAll('#kpTf .tf').forEach(t => t.classList.remove('active'));
+      tf.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

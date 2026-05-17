@@ -1,0 +1,350 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AABBCCDDEEFF0200000100 /* WatchtowerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000100 /* WatchtowerApp.swift */; };
+		AABBCCDDEEFF0200000200 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000200 /* Theme.swift */; };
+		AABBCCDDEEFF0200000300 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000300 /* Models.swift */; };
+		AABBCCDDEEFF0200000400 /* MockData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000400 /* MockData.swift */; };
+		AABBCCDDEEFF0200000500 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000500 /* RootView.swift */; };
+		AABBCCDDEEFF0200000600 /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000600 /* Common.swift */; };
+		AABBCCDDEEFF0200000700 /* IntelScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000700 /* IntelScreen.swift */; };
+		AABBCCDDEEFF0200000800 /* PulseRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000800 /* PulseRing.swift */; };
+		AABBCCDDEEFF0200000900 /* RegimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100000900 /* RegimeView.swift */; };
+		AABBCCDDEEFF0200001000 /* MoversView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001000 /* MoversView.swift */; };
+		AABBCCDDEEFF0200001100 /* FocusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001100 /* FocusCard.swift */; };
+		AABBCCDDEEFF0200001200 /* CandlestickChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001200 /* CandlestickChart.swift */; };
+		AABBCCDDEEFF0200001300 /* NewsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001300 /* NewsView.swift */; };
+		AABBCCDDEEFF0200001400 /* FavScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001400 /* FavScreen.swift */; };
+		AABBCCDDEEFF0200001500 /* SymbolDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001500 /* SymbolDetailSheet.swift */; };
+		AABBCCDDEEFF0200001600 /* ChartPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001600 /* ChartPage.swift */; };
+		AABBCCDDEEFF0200001700 /* TradePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001700 /* TradePage.swift */; };
+		AABBCCDDEEFF0200001800 /* MeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001800 /* MeScreen.swift */; };
+		AABBCCDDEEFF0200001900 /* AgentChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100001900 /* AgentChat.swift */; };
+		AABBCCDDEEFF0200009000 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AABBCCDDEEFF0100009000 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AABBCCDDEEFF0100000100 /* WatchtowerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchtowerApp.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000200 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000300 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000400 /* MockData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockData.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000500 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000600 /* Common.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000700 /* IntelScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelScreen.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000800 /* PulseRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseRing.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100000900 /* RegimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegimeView.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001000 /* MoversView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoversView.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001100 /* FocusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusCard.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001200 /* CandlestickChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandlestickChart.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001300 /* NewsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsView.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001400 /* FavScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavScreen.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001500 /* SymbolDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymbolDetailSheet.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001600 /* ChartPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartPage.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001700 /* TradePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradePage.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001800 /* MeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeScreen.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100001900 /* AgentChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentChat.swift; sourceTree = "<group>"; };
+		AABBCCDDEEFF0100009000 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AABBCCDDEEFF0800000100 /* Watchtower.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Watchtower.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AABBCCDDEEFF0500000200 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AABBCCDDEEFF0300000100 = {
+			isa = PBXGroup;
+			children = (
+				AABBCCDDEEFF0300000200 /* Watchtower */,
+				AABBCCDDEEFF0300000300 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AABBCCDDEEFF0300000200 /* Watchtower */ = {
+			isa = PBXGroup;
+			children = (
+				AABBCCDDEEFF0100000100 /* WatchtowerApp.swift */,
+				AABBCCDDEEFF0100000200 /* Theme.swift */,
+				AABBCCDDEEFF0100000300 /* Models.swift */,
+				AABBCCDDEEFF0100000400 /* MockData.swift */,
+				AABBCCDDEEFF0100000500 /* RootView.swift */,
+				AABBCCDDEEFF0100000600 /* Common.swift */,
+				AABBCCDDEEFF0100000700 /* IntelScreen.swift */,
+				AABBCCDDEEFF0100000800 /* PulseRing.swift */,
+				AABBCCDDEEFF0100000900 /* RegimeView.swift */,
+				AABBCCDDEEFF0100001000 /* MoversView.swift */,
+				AABBCCDDEEFF0100001100 /* FocusCard.swift */,
+				AABBCCDDEEFF0100001200 /* CandlestickChart.swift */,
+				AABBCCDDEEFF0100001300 /* NewsView.swift */,
+				AABBCCDDEEFF0100001400 /* FavScreen.swift */,
+				AABBCCDDEEFF0100001500 /* SymbolDetailSheet.swift */,
+				AABBCCDDEEFF0100001600 /* ChartPage.swift */,
+				AABBCCDDEEFF0100001700 /* TradePage.swift */,
+				AABBCCDDEEFF0100001800 /* MeScreen.swift */,
+				AABBCCDDEEFF0100001900 /* AgentChat.swift */,
+				AABBCCDDEEFF0100009000 /* Assets.xcassets */,
+			);
+			path = Watchtower;
+			sourceTree = "<group>";
+		};
+		AABBCCDDEEFF0300000300 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AABBCCDDEEFF0800000100 /* Watchtower.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AABBCCDDEEFF0600000100 /* Watchtower */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABBCCDDEEFF0400000400 /* Build configuration list for PBXNativeTarget "Watchtower" */;
+			buildPhases = (
+				AABBCCDDEEFF0500000100 /* Sources */,
+				AABBCCDDEEFF0500000200 /* Frameworks */,
+				AABBCCDDEEFF0500000300 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Watchtower;
+			productName = Watchtower;
+			productReference = AABBCCDDEEFF0800000100 /* Watchtower.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AABBCCDDEEFF0700000100 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					AABBCCDDEEFF0600000100 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = AABBCCDDEEFF0400000100 /* Build configuration list for PBXProject "Watchtower" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = AABBCCDDEEFF0300000100;
+			productRefGroup = AABBCCDDEEFF0300000300 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AABBCCDDEEFF0600000100 /* Watchtower */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AABBCCDDEEFF0500000300 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AABBCCDDEEFF0200009000 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AABBCCDDEEFF0500000100 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AABBCCDDEEFF0200000100 /* WatchtowerApp.swift in Sources */,
+				AABBCCDDEEFF0200000200 /* Theme.swift in Sources */,
+				AABBCCDDEEFF0200000300 /* Models.swift in Sources */,
+				AABBCCDDEEFF0200000400 /* MockData.swift in Sources */,
+				AABBCCDDEEFF0200000500 /* RootView.swift in Sources */,
+				AABBCCDDEEFF0200000600 /* Common.swift in Sources */,
+				AABBCCDDEEFF0200000700 /* IntelScreen.swift in Sources */,
+				AABBCCDDEEFF0200000800 /* PulseRing.swift in Sources */,
+				AABBCCDDEEFF0200000900 /* RegimeView.swift in Sources */,
+				AABBCCDDEEFF0200001000 /* MoversView.swift in Sources */,
+				AABBCCDDEEFF0200001100 /* FocusCard.swift in Sources */,
+				AABBCCDDEEFF0200001200 /* CandlestickChart.swift in Sources */,
+				AABBCCDDEEFF0200001300 /* NewsView.swift in Sources */,
+				AABBCCDDEEFF0200001400 /* FavScreen.swift in Sources */,
+				AABBCCDDEEFF0200001500 /* SymbolDetailSheet.swift in Sources */,
+				AABBCCDDEEFF0200001600 /* ChartPage.swift in Sources */,
+				AABBCCDDEEFF0200001700 /* TradePage.swift in Sources */,
+				AABBCCDDEEFF0200001800 /* MeScreen.swift in Sources */,
+				AABBCCDDEEFF0200001900 /* AgentChat.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AABBCCDDEEFF0400000200 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AABBCCDDEEFF0400000300 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AABBCCDDEEFF0400000500 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 4Y6Q38XWDL;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.icheer.watchtower;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AABBCCDDEEFF0400000600 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 4Y6Q38XWDL;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.icheer.watchtower;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AABBCCDDEEFF0400000100 /* Build configuration list for PBXProject "Watchtower" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AABBCCDDEEFF0400000200 /* Debug */,
+				AABBCCDDEEFF0400000300 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AABBCCDDEEFF0400000400 /* Build configuration list for PBXNativeTarget "Watchtower" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AABBCCDDEEFF0400000500 /* Debug */,
+				AABBCCDDEEFF0400000600 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AABBCCDDEEFF0700000100 /* Project object */;
+}

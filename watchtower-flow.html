@@ -380,6 +380,26 @@
     border-radius: 999px;
     box-shadow: 0 0 8px var(--accent);
   }
+  /* 仓位 tab — 小角标显示持仓数 */
+  .tab-positions { position: relative; }
+  .tab-badge {
+    position: absolute;
+    top: 0;
+    right: calc(50% - 18px);
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 7px;
+    background: var(--bull);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--mono);
+    line-height: 14px;
+    text-align: center;
+    box-shadow: 0 0 0 2px rgba(246, 248, 243, 0.95);
+    letter-spacing: 0;
+  }
 
   /* Pulse screen */
   .pulse-hero {
@@ -1081,10 +1101,324 @@
   .content > *:nth-child(6) { animation-delay: .2s; }
   .content > *:nth-child(7) { animation-delay: .24s; }
 
-  /* 顶部 title 隐藏（底部 tab 已显示页面名）*/
-  .appbar .title { display: none; }
-  .appbar .subtitle { font-size: 12px; color: var(--text-3); font-weight: 400; margin: 0; }
-  .appbar { padding: 12px 18px 10px; }
+  /* 整个 appbar 隐藏（底部 tab 已显示页面名 + 第一行描述也不需要）*/
+  .appbar { display: none; }
+  /* 当 appbar 隐藏时，让 chips / content 自己提供顶部呼吸空间 */
+  .chips { padding-top: 14px; }
+  .content { padding-top: 14px; }
+  .chips + .content { padding-top: 0; }
+
+  /* 距上次 - "你不在的 N 小时" 摘要 banner */
+  .away-banner {
+    background: linear-gradient(135deg, rgba(37,99,235,.06), rgba(110,204,84,.03));
+    border: 1px solid rgba(37,99,235,.22);
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+  }
+  .away-banner .ab-head {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 7px;
+  }
+  .away-banner .ab-icon {
+    width: 14px; height: 14px;
+    color: var(--info);
+    flex-shrink: 0;
+  }
+  .away-banner .ab-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--info);
+    letter-spacing: .04em;
+  }
+  .away-banner .ab-time {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .away-banner .ab-list {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .away-banner .ab-list .ab-item {
+    display: flex;
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .away-banner .ab-list .ab-item::before {
+    content: '•';
+    color: var(--info);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .away-banner .ab-list .v.up { color: var(--bull); font-weight: 700; }
+  .away-banner .ab-list .v.down { color: var(--bear); font-weight: 700; }
+  .away-banner .ab-list .v.dim { color: var(--text-3); }
+
+  /* AI 焦点卡 - 异动 sub-tab 的 hero */
+  .focus-card {
+    background: linear-gradient(135deg, rgba(110,204,84,.12), rgba(37,99,235,.04));
+    border: 1px solid rgba(110,204,84,.35);
+    border-radius: 16px;
+    padding: 14px 16px 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .focus-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #2563eb);
+  }
+  .fc-head {
+    display: flex; align-items: center;
+    margin-bottom: 6px;
+  }
+  .fc-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: .12em;
+    font-family: var(--mono);
+  }
+  .fc-tag .sparkle {
+    width: 11px; height: 11px;
+    display: inline-block;
+  }
+  .fc-time {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .fc-title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.35;
+  }
+  /* Minor 异动卡 inline sparkline — 视觉证据 */
+  .card.minor .mc-spark {
+    width: 56px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+
+  /* Focus Card mini K 线 — 视觉证据 */
+  .fc-chart {
+    margin: 4px -4px 12px;
+    background: rgba(255,255,255,.5);
+    border: 1px solid rgba(110,204,84,.25);
+    border-radius: 10px;
+    padding: 8px 8px 4px;
+    cursor: pointer;
+  }
+  .fc-chart svg { width: 100%; height: 100px; display: block; }
+  .fc-chart .fc-chart-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 4px 0;
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .fc-chart .fc-chart-foot .more { color: var(--accent); font-weight: 600; }
+
+  /* 普通异动卡 sparkline — 走势佐证 */
+  .card-chart {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .card-chart svg { flex: 1; height: 32px; min-width: 0; }
+  .card-chart .cc-tf {
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+  .card-chart .cc-range {
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+  .card-chart .cc-range .v { color: var(--text); font-weight: 600; }
+
+  .fc-section { margin-bottom: 10px; }
+  .fc-section-h {
+    font-size: 10.5px;
+    color: var(--text-3);
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .fc-bullets {
+    list-style: none;
+    margin: 0; padding: 0;
+  }
+  .fc-bullets li {
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+    padding: 2px 0 2px 12px;
+    position: relative;
+  }
+  .fc-bullets li::before {
+    content: '·';
+    position: absolute;
+    left: 4px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .fc-bullets li strong { color: var(--text); font-weight: 600; }
+  .fc-levels {
+    display: flex;
+    gap: 16px;
+  }
+  .fc-level {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .fc-level .fcl-label { color: var(--text-3); }
+  .fc-level .fcl-val { font-family: var(--mono); font-weight: 700; }
+  .fc-level .fcl-dist {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .fc-level.up .fcl-dist { color: var(--bull); }
+  .fc-level.down .fcl-dist { color: var(--bear); }
+  .fc-suggestion {
+    background: rgba(255,255,255,.5);
+    border: 1px solid rgba(110,204,84,.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0 14px;
+  }
+  .fc-suggestion .fcs-head {
+    font-size: 10.5px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: .08em;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .fc-suggestion .fcs-body {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .fc-suggestion .fcs-body strong { font-weight: 700; }
+  .fc-suggestion .fcs-body .why {
+    color: var(--text-3);
+    font-size: 11.5px;
+    margin-left: 2px;
+  }
+  .fc-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .fc-actions button {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .fc-actions button.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* === 情报 父页面 — 5 个 AI 角度的容器 === */
+  .screen[data-screen="intel"] {
+    flex-direction: column;
+  }
+  .intel-header {
+    flex-shrink: 0;
+    padding: 14px 16px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    z-index: 3;
+  }
+  /* intel-header 内的 brief 调整为紧凑版 */
+  .intel-header .brief {
+    margin-bottom: 12px;
+  }
+  /* 横向 sub-tab 导航 */
+  .subtabs {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .subtabs::-webkit-scrollbar { display: none; }
+  .subtab {
+    padding: 10px 14px 12px;
+    font-size: 14px;
+    color: var(--text-3);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    position: relative;
+    transition: color .15s;
+  }
+  .subtab:hover { color: var(--text-2); }
+  .subtab.active {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .subtab .cnt {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-left: 2px;
+    font-weight: 400;
+  }
+  .subtab.active .cnt { color: var(--text-2); }
+  .subtab.active::after {
+    content: '';
+    position: absolute;
+    left: 14px; right: 14px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 999px;
+    box-shadow: 0 0 6px var(--accent);
+  }
+  /* 子页容器：占满剩余空间，scroll 在内部 .content */
+  .subscreen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .subscreen.active { display: flex; }
+  /* 子页里的 content / chips 顶部不再需要额外 padding（intel-header 已经隔开了）*/
+  .subscreen > .content { padding-top: 10px; }
+  .subscreen > .chips { padding-top: 10px; }
+  .subscreen > .chips + .content { padding-top: 0; }
 
   /* Floating Agent FAB（无脉冲）*/
   .fab {
@@ -1367,58 +1701,6 @@
   }
   .trade-chart .tc-tab.active { background: var(--bg-2); color: var(--text); }
 
-  /* Order book */
-  .ob-block {
-    margin-top: 12px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 10px 12px;
-    background: var(--bg-1);
-  }
-  .ob-header {
-    display: flex; justify-content: space-between;
-    font-size: 10px;
-    color: var(--text-3);
-    font-family: var(--mono);
-    letter-spacing: .04em;
-    padding-bottom: 6px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid var(--line);
-  }
-  .ob-row {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    padding: 3px 0;
-    position: relative;
-  }
-  .ob-row .depth {
-    position: absolute;
-    top: 0; bottom: 0;
-    border-radius: 2px;
-    z-index: 0;
-  }
-  .ob-row .depth.bid { right: 0; background: rgba(46,160,67,.08); }
-  .ob-row .depth.ask { right: 0; background: rgba(229,72,77,.08); }
-  .ob-row .px, .ob-row .sz { position: relative; z-index: 1; }
-  .ob-row .px.bid { color: var(--bull); font-weight: 600; }
-  .ob-row .px.ask { color: var(--bear); font-weight: 600; }
-  .ob-row .sz { color: var(--text-2); }
-  .ob-mid {
-    text-align: center;
-    font-family: var(--mono);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text);
-    padding: 7px 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    margin: 4px 0;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .ob-mid .arrow { color: var(--bull); }
-
   /* Buy/Sell toggle */
   .bs-tabs {
     display: flex;
@@ -1505,6 +1787,1310 @@
   }
   .trade-submit.buy { background: var(--bull); }
   .trade-submit.sell { background: var(--bear); }
+
+  /* === K 线页 · 币安风格 === */
+  /* 价格信息行 */
+  .price-summary {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px 10px;
+  }
+  .price-summary .price-left { flex: 1; min-width: 0; }
+  .price-big {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--bear);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+  }
+  .price-big.up { color: var(--bull); }
+  .price-big .arr { font-size: 18px; }
+  .price-meta {
+    margin-top: 6px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--text-2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .price-meta .chg.down { color: var(--bear); font-weight: 600; }
+  .price-meta .chg.up { color: var(--bull); font-weight: 600; }
+  .tags-row {
+    margin-top: 8px;
+    display: flex; gap: 12px;
+    font-size: 11px;
+    color: var(--warn);
+  }
+  .tags-row .tag {
+    display: inline-flex; align-items: center;
+  }
+  .tags-row .tag + .tag::before {
+    content: '·';
+    color: var(--text-3);
+    margin-right: 12px;
+    margin-left: -6px;
+  }
+  .price-right {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 14px;
+    font-size: 11px;
+    font-family: var(--mono);
+    align-self: flex-start;
+    padding-top: 4px;
+  }
+  .price-right .pr-l { color: var(--text-3); text-align: right; }
+  .price-right .pr-v { color: var(--text); font-weight: 600; }
+
+  /* 时间周期 tab */
+  .tf-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 16px 8px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tf-bar::-webkit-scrollbar { display: none; }
+  .tf-tab {
+    font-size: 13px;
+    color: var(--text-3);
+    padding: 6px 0;
+    white-space: nowrap;
+    position: relative;
+  }
+  .tf-tab.active { color: var(--text); font-weight: 600; }
+  .tf-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--warn);
+    border-radius: 2px;
+  }
+  .tf-tools {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .tf-tools svg { width: 16px; height: 16px; }
+
+  /* MA 数值图例 */
+  .ma-legend {
+    display: flex; gap: 14px;
+    padding: 8px 16px 4px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ma-legend::-webkit-scrollbar { display: none; }
+
+  /* 主图容器 — 容纳 K线 + 成交量 */
+  .chart-area-pro {
+    padding: 0 8px;
+    background: var(--bg-1);
+  }
+  .chart-area-pro svg { width: 100%; display: block; }
+  .vol-legend {
+    display: flex; gap: 14px;
+    padding: 8px 16px 4px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-3);
+  }
+  .vol-legend strong { color: var(--text); font-weight: 600; }
+
+  /* 订单委托 / 最新成交 — tab 切换 */
+  .ob-tab-row {
+    display: flex;
+    gap: 22px;
+    padding: 14px 16px 0;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+  .ob-tab-row .otb {
+    padding: 4px 0;
+    position: relative;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .ob-tab-row .otb.active {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .ob-tab-row .otb.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -3px;
+    height: 2px;
+    background: var(--warn);
+    border-radius: 2px;
+  }
+  .ob-content { margin: 14px 16px 0; }
+  .ob-content .ob-panel { display: none; }
+  .ob-content .ob-panel.active { display: block; }
+
+  /* 订单委托 (order book) */
+  .ob-block {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--bg-1);
+  }
+  .ob-header {
+    display: flex; justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    letter-spacing: .04em;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ob-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 3px 0;
+    position: relative;
+  }
+  .ob-row .depth {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 2px;
+    z-index: 0;
+  }
+  .ob-row .depth.bid { right: 0; background: rgba(46,160,67,.10); }
+  .ob-row .depth.ask { right: 0; background: rgba(229,72,77,.10); }
+  .ob-row .px, .ob-row .sz { position: relative; z-index: 1; }
+  .ob-row .px.bid { color: var(--bull); font-weight: 600; }
+  .ob-row .px.ask { color: var(--bear); font-weight: 600; }
+  .ob-row .sz { color: var(--text-2); }
+  .ob-mid {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 7px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 4px 0;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .ob-mid .arrow { color: var(--bull); }
+
+  /* 最新成交 */
+  .trades-block {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--bg-1);
+  }
+  .trades-header {
+    display: flex;
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    letter-spacing: .04em;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .trades-header span:nth-child(1) { flex: 1; text-align: left; }
+  .trades-header span:nth-child(2) { flex: 1; text-align: center; }
+  .trades-header span:nth-child(3) { flex: 1; text-align: right; }
+  .trade-row {
+    display: flex;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 3px 0;
+  }
+  .trade-row .tr-px { flex: 1; text-align: left; font-weight: 600; }
+  .trade-row .tr-px.buy { color: var(--bull); }
+  .trade-row .tr-px.sell { color: var(--bear); }
+  .trade-row .tr-sz { flex: 1; text-align: center; color: var(--text); }
+  .trade-row .tr-t { flex: 1; text-align: right; color: var(--text-3); }
+
+  /* K 线页底部 — 只剩买/卖 */
+  .chart-actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px 22px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .chart-actions button {
+    flex: 1;
+    padding: 14px 0;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+  }
+  .chart-actions .ca-buy { background: var(--bull); }
+  .chart-actions .ca-sell { background: var(--bear); }
+
+  /* === 态势 子页 · 市场结构视图 === */
+
+  /* AI 顶级判断卡 */
+  .regime-verdict {
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid;
+    line-height: 1.55;
+  }
+  .regime-verdict.bull { background: rgba(46,160,67,.06); border-color: rgba(46,160,67,.28); }
+  .regime-verdict.warn { background: rgba(217,140,16,.06); border-color: rgba(217,140,16,.3); }
+  .regime-verdict.bear { background: rgba(229,72,77,.06); border-color: rgba(229,72,77,.3); }
+  .regime-verdict.neutral { background: rgba(110,204,84,.06); border-color: rgba(110,204,84,.25); }
+  .rv-head {
+    display: flex; align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .rv-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: .14em;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+  .regime-verdict.bull .rv-tag { background: var(--bull); color: white; }
+  .regime-verdict.warn .rv-tag { background: var(--warn); color: white; }
+  .regime-verdict.bear .rv-tag { background: var(--bear); color: white; }
+  .regime-verdict.neutral .rv-tag { background: var(--accent); color: white; }
+  .rv-conf {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .regime-verdict h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+  }
+  .regime-verdict p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .regime-verdict p strong { color: var(--text); font-weight: 700; }
+
+  /* Pulse Ring — 市场结构空间视图（hero）*/
+  .pulse-ring-wrap {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 14px 16px;
+    margin-bottom: 12px;
+  }
+  .pr-head {
+    display: flex; align-items: center;
+    margin-bottom: 6px;
+  }
+  .pr-head .pr-title {
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .pr-head .pr-meta {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: var(--mono);
+  }
+  .pulse-ring-wrap svg.pr-svg {
+    width: 100%;
+    height: 280px;
+    display: block;
+  }
+  .pr-narrative {
+    margin-top: 4px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border-left: 2px solid var(--bear);
+    border-radius: 0 6px 6px 0;
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .pr-narrative strong { color: var(--text); font-weight: 700; }
+
+  /* 群组列表 — Pulse Ring 下方的成员构成 */
+  .cluster-list {
+    margin-top: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 12px;
+  }
+  .cluster-list .cl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 11.5px;
+  }
+  .cluster-list .cl-row + .cl-row { border-top: 1px dashed var(--line); }
+  .cl-row .cl-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cl-row .cl-name {
+    font-weight: 600;
+    color: var(--text);
+    min-width: 52px;
+  }
+  .cl-row .cl-pct {
+    font-family: var(--mono);
+    font-weight: 700;
+    min-width: 44px;
+    text-align: left;
+  }
+  .cl-row .cl-pct.up { color: var(--bull); }
+  .cl-row .cl-pct.down { color: var(--bear); }
+  .cl-row .cl-pct.flat { color: var(--text-2); }
+  .cl-row .cl-syms {
+    flex: 1;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 阶段进度条 */
+  .phase-tracker {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .phase-tracker .ph-head {
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .phase-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ph-step {
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--text-3);
+    position: relative;
+    padding: 18px 0 0;
+    line-height: 1.2;
+  }
+  .ph-step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 2px solid var(--line-2);
+  }
+  .ph-step.done { color: var(--text-2); }
+  .ph-step.done::before { background: var(--accent); border-color: var(--accent); }
+  .ph-step.current {
+    color: var(--bear);
+    font-weight: 700;
+  }
+  .ph-step.current::before {
+    background: var(--bear);
+    border-color: var(--bear);
+    box-shadow: 0 0 0 4px rgba(229,72,77,.18);
+  }
+  .ph-line {
+    flex: 1;
+    height: 2px;
+    background: var(--line-2);
+    margin-top: -22px;
+    border-radius: 1px;
+  }
+  .ph-line.done { background: var(--accent); }
+  .ph-line.current {
+    background: linear-gradient(90deg, var(--accent), var(--bear));
+  }
+  .phase-tracker .ph-meta {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    text-align: right;
+  }
+
+  /* Beta 扩散温度计 */
+  .beta-thermo {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .bt-head {
+    display: flex; align-items: center;
+    margin-bottom: 12px;
+  }
+  .bt-head > span:first-child {
+    font-size: 13px; font-weight: 700;
+  }
+  .bt-head .bt-val {
+    margin-left: auto;
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+  .bt-head .bt-val.up { background: rgba(46,160,67,.12); color: var(--bull); }
+  .bt-head .bt-val.flat { background: var(--bg-2); color: var(--text-2); }
+  .bt-head .bt-val.down { background: rgba(229,72,77,.12); color: var(--bear); }
+
+  .bt-tier {
+    display: grid;
+    grid-template-columns: 1fr 80px 60px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .bt-tier + .bt-tier { border-top: 1px dashed var(--line); }
+  .bt-tier .bt-label { font-size: 12px; color: var(--text); font-weight: 500; }
+  .bt-tier .bt-bar {
+    height: 5px;
+    background: var(--bg-2);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bt-tier .bt-bar .fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .bt-tier .bt-pct {
+    text-align: right;
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  .bt-tier[data-status="ok"] .bt-pct { color: var(--bull); }
+  .bt-tier[data-status="warn"] .bt-pct { color: var(--warn); }
+  .bt-tier[data-status="bear"] .bt-pct { color: var(--bear); }
+  .bt-note {
+    margin-top: 12px;
+    padding: 8px 10px;
+    background: rgba(229,72,77,.06);
+    border-left: 2px solid var(--bear);
+    border-radius: 0 6px 6px 0;
+    font-size: 11.5px;
+    color: var(--text-2);
+  }
+
+  /* 4 指标 2x2 网格 */
+  .indicator-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ind-card {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    position: relative;
+  }
+  .ind-card[data-status="ok"] { border-left: 3px solid var(--bull); }
+  .ind-card[data-status="warn"] { border-left: 3px solid var(--warn); }
+  .ind-card[data-status="bear"] { border-left: 3px solid var(--bear); }
+  .ind-q {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .ind-val {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--mono);
+    margin-bottom: 6px;
+  }
+  .ind-arrow {
+    font-size: 14px;
+    color: var(--bull);
+  }
+  .ind-arrow.down { color: var(--bear); }
+  .ind-desc {
+    font-size: 11px;
+    color: var(--text-2);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    min-height: 30px;
+  }
+  .ind-flag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: .04em;
+  }
+  .ind-flag.ok { background: rgba(46,160,67,.12); color: var(--bull); }
+  .ind-flag.warn { background: rgba(217,140,16,.12); color: var(--warn); }
+  .ind-flag.bear { background: rgba(229,72,77,.12); color: var(--bear); }
+
+  /* 场景分支 */
+  .scenario-card {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .scenario-card.warn {
+    background: rgba(229,72,77,.04);
+    border-color: rgba(229,72,77,.25);
+  }
+  .scenario-card.ok {
+    background: rgba(46,160,67,.04);
+    border-color: rgba(46,160,67,.25);
+  }
+  .sc-prob {
+    display: flex; align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .sc-pct {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -.01em;
+    line-height: 1;
+    min-width: 50px;
+  }
+  .scenario-card.warn .sc-pct { color: var(--bear); }
+  .scenario-card.ok .sc-pct { color: var(--bull); }
+  .sc-name {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .scenario-card p {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .sc-watch {
+    background: var(--bg);
+    border: 1px dashed var(--line-2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .sw-label {
+    color: var(--text-3);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  /* 盯什么 — 简化版触发信号 */
+  .watch-list {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+  }
+  .wl-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .wl-item:first-of-type { border-top: none; }
+  .wl-item .wl-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .wl-item .wl-dot.bear { background: var(--bear); box-shadow: 0 0 8px var(--bear); }
+  .wl-item .wl-dot.ok { background: var(--bull); box-shadow: 0 0 8px var(--bull); }
+  .wl-item .wl-dot.warn { background: var(--warn); }
+  .wl-body { flex: 1; min-width: 0; }
+  .wl-trigger {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .wl-trigger .v {
+    font-family: var(--mono);
+    color: var(--bear);
+  }
+  .wl-trigger.ok .v { color: var(--bull); }
+  .wl-trigger.warn .v { color: var(--warn); }
+  .wl-result {
+    font-size: 11.5px;
+    color: var(--text-3);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* 历史相似 */
+  .historical-card {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .hist-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .hist-date {
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  .hist-tag {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    background: var(--bg-2);
+    color: var(--text-2);
+    border-radius: 4px;
+  }
+  .historical-card p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .historical-card .hist-detail {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* === 我的 页 === */
+  /* 个人卡片 */
+  .profile-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 14px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .profile-card .avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .profile-card .profile-info { flex: 1; min-width: 0; }
+  .profile-card .name { font-size: 15px; font-weight: 700; }
+  .profile-card .email { font-size: 11.5px; color: var(--text-3); font-family: var(--mono); margin-top: 2px; }
+  .profile-card .gear {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 订阅卡 */
+  .plan-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, rgba(110,204,84,.10), rgba(37,99,235,.04));
+    border: 1px solid rgba(110,204,84,.22);
+    border-radius: 14px;
+  }
+  .plan-card .plan-badge {
+    padding: 3px 10px;
+    background: var(--accent);
+    color: white;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  .plan-card .plan-info { flex: 1; }
+  .plan-card .plan-title { font-size: 13px; font-weight: 600; }
+  .plan-card .plan-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; font-family: var(--mono); }
+  .plan-card .plan-manage {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* API 行 */
+  .api-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .api-row.empty {
+    background: transparent;
+    border-style: dashed;
+    color: var(--text-3);
+  }
+  .api-logo {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .api-logo.binance { background: linear-gradient(135deg, #f3ba2f, #d9a116); }
+  .api-logo.bybit { background: linear-gradient(135deg, #f7a600, #cc8800); }
+  .api-logo.okx { background: linear-gradient(135deg, #161a13, #2a3024); }
+  .api-logo.ai { background: linear-gradient(135deg, var(--accent), #4fa83e); }
+  .api-logo.gray {
+    background: var(--bg-2);
+    color: var(--text-3);
+    border: 1px dashed var(--line-2);
+    font-size: 20px;
+    font-weight: 400;
+  }
+  .api-info { flex: 1; min-width: 0; }
+  .api-info .api-name { font-size: 14px; font-weight: 700; }
+  .api-info .api-meta {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 3px;
+    display: flex; align-items: center; gap: 5px;
+    font-family: var(--mono);
+  }
+  .api-info .api-meta + .api-meta { margin-top: 2px; }
+  .api-info .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .api-info .status-dot.ok { background: var(--bull); box-shadow: 0 0 6px var(--bull); }
+  .api-info .status-dot.warn { background: var(--warn); }
+  .api-info .status-dot.err { background: var(--bear); }
+  .api-action {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* 偏好 row */
+  .pref-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  .pref-row.simple {
+    padding: 11px 14px;
+  }
+  .pref-label { flex: 1; min-width: 0; }
+  .pref-label .t { font-size: 13.5px; font-weight: 600; }
+  .pref-label .d { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .pref-row.simple .pref-label .t,
+  .pref-row.simple .t { font-size: 14px; font-weight: 500; }
+
+  /* 分段控制 */
+  .seg-control {
+    display: flex;
+    background: var(--bg-2);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .seg-control span {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    color: var(--text-3);
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .seg-control span.active {
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+
+  /* 链接 row */
+  .link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .link-row svg { color: var(--text-3); }
+  .link-row.danger { color: var(--bear); }
+
+  /* === 交易页 · 币安风格 两列布局 === */
+  .pair-header {
+    padding: 10px 16px 8px;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .pair-header .pn { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+  .pair-header .pn svg { width: 10px; height: 10px; color: var(--text-3); }
+  .pair-header .pc {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pair-header .pc.down { color: var(--bear); }
+  .pair-header .pc.up { color: var(--bull); }
+  .pair-header .ph-right { margin-left: auto; display: flex; gap: 12px; color: var(--text-3); }
+  .pair-header .ph-right svg { width: 18px; height: 18px; }
+
+  .trade-2col {
+    display: flex;
+    gap: 12px;
+    padding: 8px 14px 0;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .trade-2col::-webkit-scrollbar { display: none; }
+  .trade-left {
+    width: 40%;
+    flex-shrink: 0;
+    display: flex; flex-direction: column;
+  }
+  .trade-right {
+    flex: 1;
+    display: flex; flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 杠杆 toggle */
+  .lev-switch {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 0 10px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .lev-switch .switch { transform: scale(.8); }
+
+  /* 盘口 — 左列 */
+  .ob-header-row {
+    display: flex; justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    padding-bottom: 6px;
+  }
+  .ob-row-pro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 0;
+    position: relative;
+  }
+  .ob-row-pro .px, .ob-row-pro .sz { position: relative; z-index: 1; }
+  .ob-row-pro .px { font-weight: 600; }
+  .ob-row-pro.ask .px { color: var(--bear); }
+  .ob-row-pro.bid .px { color: var(--bull); }
+  .ob-row-pro .sz { color: var(--text); }
+  .ob-row-pro .depth {
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    border-radius: 2px;
+    z-index: 0;
+  }
+  .ob-row-pro.ask .depth { background: rgba(229,72,77,.10); }
+  .ob-row-pro.bid .depth { background: rgba(46,160,67,.10); }
+
+  .ob-mid-big {
+    text-align: center;
+    padding: 8px 0;
+    font-family: var(--mono);
+  }
+  .ob-mid-big .v {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--text);
+    display: block;
+  }
+  .ob-mid-big .vs {
+    font-size: 10px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  .ba-ratio {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .ba-ratio .ba-bid { color: var(--bull); }
+  .ba-ratio .ba-ask { color: var(--bear); }
+  .ba-ratio .ba-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(229,72,77,.3);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .ba-ratio .ba-bid-bar {
+    height: 100%;
+    background: var(--bull);
+    border-radius: 2px;
+  }
+
+  .ob-precision {
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 10px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-2);
+  }
+  .ob-precision select {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text);
+  }
+  .ob-precision .pic { margin-left: auto; color: var(--text-3); display: flex; gap: 4px; }
+  .ob-precision .pic svg { width: 14px; height: 14px; }
+
+  /* 交易表单 — 右列 */
+  .bs-toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .bs-toggle .bs-btn {
+    flex: 1; text-align: center;
+    padding: 10px 0;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-3);
+    cursor: pointer;
+  }
+  .bs-toggle .bs-btn.active.buy { background: var(--bull); color: white; border-color: var(--bull); }
+  .bs-toggle .bs-btn.active.sell { background: var(--bear); color: white; border-color: var(--bear); }
+
+  .order-type-dropdown {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .order-type-dropdown svg { width: 12px; height: 12px; color: var(--text-3); }
+  .order-type-dropdown .otd-name { flex: 1; text-align: center; font-weight: 600; }
+
+  .field-pro {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex; align-items: center; gap: 6px;
+    min-height: 50px;
+  }
+  .field-pro .mp {
+    width: 22px; height: 22px;
+    border-radius: 4px;
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .field-pro .fp-center {
+    flex: 1;
+    text-align: center;
+  }
+  .field-pro .fp-center .lbl {
+    font-size: 10px;
+    color: var(--text-3);
+  }
+  .field-pro .fp-center input {
+    width: 100%;
+    background: none; border: none;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: var(--mono);
+    outline: none;
+  }
+  .field-pro .fp-center input::placeholder {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+  .field-pro .opt-btn {
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    color: var(--text-2);
+    font-weight: 600;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+
+  /* 钻石滑块 */
+  .diamond-slider {
+    display: flex; align-items: center;
+    padding: 12px 4px;
+    gap: 0;
+    position: relative;
+  }
+  .diamond-slider .ds-line {
+    position: absolute;
+    left: 6px; right: 6px;
+    height: 1px;
+    top: 50%;
+    background: var(--line);
+    z-index: 0;
+  }
+  .diamond-slider .diamond {
+    width: 10px; height: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    transform: rotate(45deg);
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .diamond-slider .diamond.active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .diamond-slider .spacer { flex: 1; }
+
+  .field-amount {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .checkboxes {
+    display: flex; gap: 14px;
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .checkboxes label {
+    display: inline-flex; align-items: center; gap: 4px;
+    cursor: pointer;
+    border-bottom: 1px dashed var(--line-2);
+    padding-bottom: 1px;
+  }
+  .checkboxes input { width: 12px; height: 12px; }
+
+  .balance-info {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-3);
+    margin-top: 8px;
+  }
+  .balance-info .bal-row {
+    display: flex; justify-content: space-between;
+    padding: 2px 0;
+  }
+  .balance-info .bal-row .bk { border-bottom: 1px dashed var(--line-2); }
+  .balance-info .v { color: var(--text); font-weight: 600; }
+  .balance-info .v.warn { color: var(--warn); }
+  .balance-info .add-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px;
+    background: var(--warn); color: white;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 4px;
+    cursor: pointer;
+  }
+
+  .trade-submit-pro {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+  .trade-submit-pro.buy { background: var(--bull); }
+  .trade-submit-pro.sell { background: var(--bear); }
+
+  /* 交易页底部 tabs 区 */
+  .trade-bottom-tabs {
+    display: flex;
+    gap: 18px;
+    padding: 14px 16px 8px;
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--text-3);
+  }
+  .trade-bottom-tabs .tbt {
+    padding: 4px 0;
+    position: relative;
+  }
+  .trade-bottom-tabs .tbt.active {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .trade-bottom-tabs .tbt.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -3px;
+    height: 2px;
+    background: var(--warn);
+    border-radius: 2px;
+  }
+  .trade-bottom-tabs .tbt .cnt { color: var(--text-3); font-weight: 400; margin-left: 2px; }
+
+  /* K 线页里的市场快照 */
+  .market-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 12px;
+    border: 1px solid var(--line);
+  }
+  .market-stats .ms-cell {
+    background: var(--bg-1);
+    padding: 8px 10px;
+  }
+  .market-stats .ms-cell .l { font-size: 10px; color: var(--text-3); margin-bottom: 2px; }
+  .market-stats .ms-cell .v { font-size: 12px; font-weight: 600; font-family: var(--mono); }
+  .market-stats .ms-cell .v.up { color: var(--bull); }
+  .market-stats .ms-cell .v.down { color: var(--bear); }
+
+  /* 交易页 — 余额/百分比快选 */
+  .pct-row {
+    display: flex; gap: 6px;
+    margin: 4px 0 12px;
+  }
+  .pct-opt {
+    flex: 1; text-align: center;
+    padding: 7px 0;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .pct-opt.active { background: rgba(110,204,84,.12); border-color: rgba(110,204,84,.4); color: var(--accent); }
+  .balance-line {
+    display: flex; justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    margin: 2px 2px 6px;
+  }
+  .balance-line .v { color: var(--text); font-weight: 600; }
 
   .ai-hint {
     background: linear-gradient(135deg, rgba(110,204,84,.08), rgba(37,99,235,.04));
@@ -1649,34 +3235,11 @@
   .rotation-legend .leg .lp.flat { color: var(--text-2); }
 
   /* 仓位页 */
-  .positions-page {
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-    z-index: 35;
-    display: flex;
-    flex-direction: column;
-    transform: translateY(100%);
-    transition: transform .3s cubic-bezier(.32,.72,.32,1);
-  }
-  .positions-page.open { transform: translateY(0); }
-  .pos-head {
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--line);
-    flex-shrink: 0;
-  }
-  .pos-head .pos-title { flex: 1; }
-  .pos-head .pos-title .pt { font-size: 16px; font-weight: 700; }
-  .pos-head .pos-title .pst { font-size: 11px; color: var(--text-3); margin-top: 2px; font-family: var(--mono); }
-
   .pos-stats {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
-    padding: 12px 14px 0;
+    margin-bottom: 12px;
   }
   .pos-stat {
     background: var(--bg-1);
@@ -1692,7 +3255,7 @@
 
   /* Agent 托管 banner */
   .agent-manage {
-    margin: 12px 14px 0;
+    margin: 0 0 12px;
     padding: 12px 14px;
     background: linear-gradient(135deg, rgba(110,204,84,.10), rgba(37,99,235,.04));
     border: 1px solid rgba(110,204,84,.22);
@@ -1712,15 +3275,6 @@
   .agent-manage .amgr-body { flex: 1; }
   .agent-manage .amgr-body .t { font-size: 13px; font-weight: 700; }
   .agent-manage .amgr-body .d { font-size: 11px; color: var(--text-2); margin-top: 2px; line-height: 1.4; }
-
-  /* 仓位 body */
-  .pos-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px 14px 24px;
-    scrollbar-width: none;
-  }
-  .pos-body::-webkit-scrollbar { display: none; }
 
   .pos-card {
     background: var(--bg-1);
@@ -1980,30 +3534,48 @@
   .pulse-fg.level-greed         .fg-num { color: var(--bull); }
   .pulse-fg.level-extreme-greed .fg-num { color: var(--accent); }
 
-  /* 右侧持仓快捷入口 — 高度与 .pulse-fg 严格对齐 */
-  .pulse-action {
+  /* 右侧搜索框 — 与 pulse-fg 同高对齐 */
+  .pulse-search {
     margin-left: auto;
-    display: inline-flex; align-items: center; gap: 5px;
-    height: 24px;                    /* 与 .pulse-fg 总高度一致(2px pad + 18px line + 1px*2 border + 1px breathing) */
-    padding: 0 9px;
+    flex: 1;
+    max-width: 220px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
     border-radius: 999px;
     background: var(--bg-1);
     border: 1px solid var(--line);
-    color: var(--text-2);
-    cursor: pointer;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .02em;
-    transition: border-color .2s, color .2s;
+    transition: border-color .15s, background .15s;
+  }
+  .pulse-search:focus-within {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .pulse-search svg {
+    width: 13px; height: 13px;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .pulse-search input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    outline: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: 0;
     text-transform: none;
   }
-  .pulse-action:hover { border-color: var(--line-2); color: var(--text); }
-  .pulse-action svg { width: 13px; height: 13px; flex-shrink: 0; }
-  .pulse-action .pa-count { color: var(--text); font-weight: 700; }
-  .pulse-action .pa-pnl { font-size: 10.5px; }
-  .pulse-action .pa-pnl.up { color: var(--bull); }
-  .pulse-action .pa-pnl.dn { color: var(--bear); }
+  .pulse-search input::placeholder {
+    color: var(--text-3);
+    letter-spacing: 0;
+    text-transform: none;
+  }
 
   /* === Time-flow event ticker — 在 feed 顶部 === */
   .ticker {
@@ -2647,21 +4219,19 @@
       </div>
     </div>
 
-    <!-- === Market Flow · 全局市场情绪带(F&G 指数 + 持仓入口) === -->
+    <!-- === Market Flow · F&G 指数 + 搜索 === -->
     <div class="pulse-bar">
       <span class="pulse-fg level-greed" title="Fear & Greed Index">
         <span class="fg-num">72</span>
         <span class="fg-label">贪婪</span>
       </span>
-      <button class="pulse-action" title="我的持仓" onclick="openPositions()">
+      <div class="pulse-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/>
-          <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/>
-          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
         </svg>
-        <span class="pa-count">3</span>
-        <span class="pa-pnl up">+2.4%</span>
-      </button>
+        <input type="text" placeholder="搜索 symbol / 板块 / 资讯..." />
+      </div>
     </div>
 
     <div class="screens">
@@ -2675,6 +4245,16 @@
           </div>
         </div>
 
+
+        <!-- 顶部 toggle: 自选 / 持仓 -->
+        <div class="subtabs">
+          <div class="subtab active" data-subtab="watch">自选</div>
+          <div class="subtab" data-subtab="hold">持仓 <span class="cnt">(3)</span></div>
+        </div>
+
+        <!-- ============= 子页 · 自选 ============= -->
+        <div class="subscreen active" data-subscreen="watch">
+
         <div class="sort-row">
           <div class="sort-tab active">名称</div>
           <div class="sort-tab">价格 <span class="arr">↕</span></div>
@@ -2683,7 +4263,7 @@
         </div>
 
         <div class="content">
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo btc">₿</div>
             <div class="fav-info">
               <div class="name">BTC/USDT</div>
@@ -2698,7 +4278,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo eth">Ξ</div>
             <div class="fav-info">
               <div class="name">ETH/USDT <span class="ai-dot"></span></div>
@@ -2713,7 +4293,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo sol">SOL</div>
             <div class="fav-info">
               <div class="name">SOL/USDT <span class="ai-dot"></span></div>
@@ -2728,7 +4308,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo tao">TAO</div>
             <div class="fav-info">
               <div class="name">TAO/USDT <span class="ai-dot"></span></div>
@@ -2743,7 +4323,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo wif">WIF</div>
             <div class="fav-info">
               <div class="name">WIF/USDT <span class="ai-dot"></span></div>
@@ -2758,7 +4338,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo arb">ARB</div>
             <div class="fav-info">
               <div class="name">ARB/USDT <span class="alert-dot"></span></div>
@@ -2773,7 +4353,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo" style="background:linear-gradient(135deg,#4b6cff,#2d4dd6);">APT</div>
             <div class="fav-info">
               <div class="name">APT/USDT</div>
@@ -2788,7 +4368,7 @@
             </div>
           </div>
 
-          <div class="fav-row" onclick="openDrawer()">
+          <div class="fav-row" onclick="openChart()">
             <div class="sym-logo sui">SUI</div>
             <div class="fav-info">
               <div class="name">SUI/USDT</div>
@@ -2803,18 +4383,370 @@
             </div>
           </div>
         </div>
-      </div>
+        </div>
 
-      <!-- ====================== 异动 ====================== -->
-      <div class="screen" data-screen="feed">
-        <div class="appbar">
-          <div class="title-block">
-            <div class="title">异动</div>
-            <div class="subtitle">AI 监测到的价格异常 · 近 30 分钟</div>
+        <!-- ============= 子页 · 持仓 ============= -->
+        <div class="subscreen" data-subscreen="hold">
+          <div class="content">
+          <!-- 持仓概览（来自原仓位页）-->
+          <!-- 顶部统计 -->
+          <div class="pos-stats">
+            <div class="pos-stat">
+              <div class="l">总资产</div>
+              <div class="v">$24,820</div>
+              <div class="sub">USDT</div>
+            </div>
+            <div class="pos-stat">
+              <div class="l">未实现盈亏</div>
+              <div class="v up">+$485</div>
+              <div class="sub">+1.98% · 24h</div>
+            </div>
+            <div class="pos-stat">
+              <div class="l">持仓占比</div>
+              <div class="v">42%</div>
+              <div class="sub">余 $14,420</div>
+            </div>
+          </div>
+
+          <!-- Agent 托管 banner -->
+          <div class="agent-manage">
+            <div class="amgr-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                <path d="M12 8l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="amgr-body">
+              <div class="t">Agent 托管中</div>
+              <div class="d">自动止损、风险提醒、仓位调整建议。所有操作可在日志查看。</div>
+            </div>
+            <div class="switch on"></div>
+          </div>
+
+          <!-- 持仓 1: SOL 多 -->
+          <div class="pos-card long">
+            <div class="pos-head-row">
+              <div class="sym-logo sol">SOL</div>
+              <div class="pos-name">SOL/USDT</div>
+              <span class="side-badge long">多</span>
+              <span class="lev-badge">3×</span>
+              <div class="pos-pnl">
+                <div class="pct up">+3.4%</div>
+                <div class="amt">+$182.50</div>
+              </div>
+            </div>
+            <div class="pos-grid">
+              <div class="item"><div class="l">数量</div><div class="v">5.4 SOL</div></div>
+              <div class="item"><div class="l">开仓价</div><div class="v">$178.20</div></div>
+              <div class="item"><div class="l">标记价</div><div class="v">$184.32</div></div>
+              <div class="item"><div class="l">保证金</div><div class="v">$320</div></div>
+              <div class="item"><div class="l">强平价</div><div class="v">$152.40</div></div>
+              <div class="item"><div class="l">止损</div><div class="v">$176.00</div></div>
+            </div>
+            <div class="agent-verdict">
+              <span class="vi">✓</span>
+              <div><strong>建议持有。</strong>突破 $178.50 有效，量能配合。距阻力位 $192 仍有 4.4% 空间。如跌破 $178 我会平仓。</div>
+            </div>
+            <div class="pos-actions">
+              <button class="pos-btn">调止损</button>
+              <button class="pos-btn">让 Agent 处理</button>
+              <button class="pos-btn danger">平仓</button>
+            </div>
+          </div>
+
+          <!-- 持仓 2: ARB 多 -->
+          <div class="pos-card long">
+            <div class="pos-head-row">
+              <div class="sym-logo arb">ARB</div>
+              <div class="pos-name">ARB/USDT</div>
+              <span class="side-badge long">多</span>
+              <span class="lev-badge">5×</span>
+              <div class="pos-pnl">
+                <div class="pct down">−3.9%</div>
+                <div class="amt">−$148.20</div>
+              </div>
+            </div>
+            <div class="pos-grid">
+              <div class="item"><div class="l">数量</div><div class="v">2,000 ARB</div></div>
+              <div class="item"><div class="l">开仓价</div><div class="v">$0.7580</div></div>
+              <div class="item"><div class="l">标记价</div><div class="v">$0.7280</div></div>
+              <div class="item"><div class="l">保证金</div><div class="v">$303</div></div>
+              <div class="item"><div class="l">强平价</div><div class="v">$0.620</div></div>
+              <div class="item"><div class="l">止损</div><div class="v">未设</div></div>
+            </div>
+            <div class="agent-verdict bear">
+              <span class="vi">!</span>
+              <div><strong>建议止损。</strong>L2 板块整体破位（OP、MATIC 同跌），无反转信号。继续持有会扩大亏损至强平区间。</div>
+            </div>
+            <div class="pos-actions">
+              <button class="pos-btn">调止损</button>
+              <button class="pos-btn primary">让 Agent 处理</button>
+              <button class="pos-btn danger">立即平仓</button>
+            </div>
+          </div>
+
+          <!-- 持仓 3: ETH 多 -->
+          <div class="pos-card long">
+            <div class="pos-head-row">
+              <div class="sym-logo eth">Ξ</div>
+              <div class="pos-name">ETH/USDT</div>
+              <span class="side-badge long">多</span>
+              <span class="lev-badge">2×</span>
+              <div class="pos-pnl">
+                <div class="pct up">+1.2%</div>
+                <div class="amt">+$24.50</div>
+              </div>
+            </div>
+            <div class="pos-grid">
+              <div class="item"><div class="l">数量</div><div class="v">0.5 ETH</div></div>
+              <div class="item"><div class="l">开仓价</div><div class="v">$4,080</div></div>
+              <div class="item"><div class="l">标记价</div><div class="v">$4,128</div></div>
+              <div class="item"><div class="l">保证金</div><div class="v">$1,020</div></div>
+              <div class="item"><div class="l">强平价</div><div class="v">$2,080</div></div>
+              <div class="item"><div class="l">止盈</div><div class="v">$4,250</div></div>
+            </div>
+            <div class="agent-verdict">
+              <span class="vi">✓</span>
+              <div><strong>建议持有。</strong>ETF 增量利好（参见 News），目标 $4,250 仍可期。如 SEC 公告兑现可考虑追加 0.2 ETH。</div>
+            </div>
+            <div class="pos-actions">
+              <button class="pos-btn">调止损</button>
+              <button class="pos-btn">让 Agent 处理</button>
+              <button class="pos-btn danger">平仓</button>
+            </div>
+          </div>
+
+          <!-- Agent 操作日志 -->
+          <div class="agent-log">
+            <div class="lh">
+              <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 013 3v6a3 3 0 11-6 0V5a3 3 0 013-3z"/></svg>
+              Agent 操作日志
+            </div>
+            <div class="log-item">
+              <span class="t">14:25</span>
+              <span class="ld">为 <strong>SOL</strong> 设置浮动止损 → $176</span>
+              <span class="tag auto">自动</span>
+            </div>
+            <div class="log-item">
+              <span class="t">14:18</span>
+              <span class="ld">建议：<strong>ARB</strong> 建议止损（L2 集群破位）</span>
+              <span class="tag adv">建议</span>
+            </div>
+            <div class="log-item">
+              <span class="t">13:50</span>
+              <span class="ld">移除 <strong>ARB</strong> 加仓提醒</span>
+              <span class="tag auto">自动</span>
+            </div>
+            <div class="log-item">
+              <span class="t">12:30</span>
+              <span class="ld">建议止盈 <strong>WIF</strong> 50% — 已采纳，落袋 +$420</span>
+              <span class="tag adv">建议</span>
+            </div>
+            <div class="log-item">
+              <span class="t">11:05</span>
+              <span class="ld">检测到 <strong>ETH</strong> ETF 公告，提示加仓机会</span>
+              <span class="tag adv">建议</span>
+            </div>
+          </div>
+
+
           </div>
         </div>
 
-        <div class="content">
+      </div>
+
+      <!-- ====================== 情报（5 角度的父容器）====================== -->
+      <div class="screen" data-screen="intel">
+
+        <!-- 固定头部：距上次 + AI 简报 + sub-tab 导航 -->
+        <div class="intel-header">
+          <!-- 距上次摘要 -->
+          <div class="away-banner">
+            <div class="ab-head">
+              <svg class="ab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span class="ab-title">距上次 · 4 小时 12 分钟</span>
+              <span class="ab-time">10:11 → 现在</span>
+            </div>
+            <div class="ab-list">
+              <div class="ab-item">BTC <span class="v down">−1.8%</span>，你的 SOL 持仓 <span class="v up">+$45</span></div>
+              <div class="ab-item">ARB 触发清仓信号 → Agent 已自动止损（<span class="v dim">$0.728</span>）</div>
+              <div class="ab-item">CPI 数据偏鸽，你的 ETH 仓位间接受益</div>
+            </div>
+          </div>
+
+          <div class="brief">
+            <div class="brief-label">
+              <span>● AI 简报</span>
+              <span class="lt">2 分钟前 · 14:23</span>
+            </div>
+            <p><strong>出现短期反转信号。</strong>山寨强劲反弹，BTC 走平，稳定币转流入 — 风险偏好开始回升，但需 BTC 跟上确认。详见 <a style="color:var(--accent);font-weight:600;text-decoration:none;">态势</a>。</p>
+            <div class="lens-row">
+              <span class="lens hot"><span class="dot"></span>风险回升</span>
+              <span class="lens hot"><span class="dot"></span>Meme 领涨</span>
+              <span class="lens warn"><span class="dot"></span>BTC 走平</span>
+              <span class="lens hot"><span class="dot"></span>稳定币流入</span>
+              <span class="lens"><span class="dot"></span>5 个异动</span>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <div class="subtab active" data-subtab="regime">态势</div>
+            <div class="subtab" data-subtab="movers">异动</div>
+            <div class="subtab" data-subtab="similar">联动</div>
+            <div class="subtab" data-subtab="rotation">轮动</div>
+            <div class="subtab" data-subtab="buzz">舆情</div>
+            <div class="subtab" data-subtab="news">资讯</div>
+          </div>
+        </div>
+
+        <!-- ====================== 子页 · 态势（市场结构 / 默认登陆）====================== -->
+        <div class="subscreen active" data-subscreen="regime">
+          <div class="content">
+
+            <!-- 一句话结论 -->
+            <div class="regime-verdict neutral">
+              <div class="rv-head">
+                <span class="rv-tag">短期反弹</span>
+                <span class="rv-conf">置信度 64%</span>
+              </div>
+              <h3>高弹性资产领涨，风险偏好回升</h3>
+              <p>跌得最狠的那批先反弹，BTC 反弹温和 —— 投机情绪先回来。但需要 <strong>BTC 跟上</strong> 才能确认不是死猫跳。</p>
+            </div>
+
+            <!-- Pulse Ring — 按走势聚类，不再用板块概念 -->
+            <div class="pulse-ring-wrap">
+              <div class="pr-head">
+                <span class="pr-title">走势聚类 · 相对 BTC</span>
+                <span class="pr-meta">按 co-movement 自动分群</span>
+              </div>
+              <svg class="pr-svg" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="centerGradUp" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="rgba(46,160,67,0.18)"/>
+                    <stop offset="100%" stop-color="rgba(46,160,67,0)"/>
+                  </radialGradient>
+                  <radialGradient id="leaderGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="rgba(46,160,67,0.55)"/>
+                    <stop offset="100%" stop-color="rgba(46,160,67,0)"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- 距离参考圆 -->
+                <circle cx="160" cy="140" r="115" fill="none" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3,4" opacity=".6"/>
+                <circle cx="160" cy="140" r="75" fill="none" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="2,3" opacity=".4"/>
+                <circle cx="160" cy="140" r="45" fill="none" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="2,3" opacity=".4"/>
+                <circle cx="160" cy="140" r="115" fill="url(#centerGradUp)"/>
+
+                <!-- BTC 到 5 个群的连接线 -->
+                <line x1="160" y1="140" x2="160" y2="25"  stroke="var(--line-2)" stroke-width="0.5" opacity=".4"/>
+                <line x1="160" y1="140" x2="247" y2="112" stroke="var(--line-2)" stroke-width="0.5" opacity=".4"/>
+                <line x1="160" y1="140" x2="204" y2="201" stroke="var(--line-2)" stroke-width="0.5" opacity=".4"/>
+                <line x1="160" y1="140" x2="125" y2="189" stroke="var(--line-2)" stroke-width="0.5" opacity=".4"/>
+                <line x1="160" y1="140" x2="114" y2="125" stroke="var(--line-2)" stroke-width="0.5" opacity=".4"/>
+
+                <!-- 中心 BTC -->
+                <circle cx="160" cy="140" r="32" fill="var(--text)" opacity=".9"/>
+                <text x="160" y="138" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">BTC</text>
+                <text x="160" y="152" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9" font-family="SF Mono, monospace">+0.4%</text>
+
+                <!-- 群 1: 领涨群 (顶部, 最远, 最大) -->
+                <circle cx="160" cy="25" r="32" fill="url(#leaderGlow)"/>
+                <circle cx="160" cy="25" r="24" fill="#2ea043"/>
+                <text x="160" y="23" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">领涨群</text>
+                <text x="160" y="34" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Mono, monospace" opacity=".95">+14%</text>
+
+                <!-- 群 2: 强反弹 (右上) -->
+                <circle cx="247" cy="112" r="21" fill="#2ea043" opacity=".88"/>
+                <text x="247" y="110" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">强反弹</text>
+                <text x="247" y="121" text-anchor="middle" fill="#fff" font-size="8.5" font-family="SF Mono, monospace" opacity=".9">+9%</text>
+
+                <!-- 群 3: 稳健群 (右下) -->
+                <circle cx="204" cy="201" r="17" fill="#6ECC54" opacity=".88"/>
+                <text x="204" y="199" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">稳健群</text>
+                <text x="204" y="211" text-anchor="middle" fill="#fff" font-size="8.5" font-family="SF Mono, monospace" opacity=".9">+5%</text>
+
+                <!-- 群 4: 跟随群 (左下) -->
+                <circle cx="125" cy="189" r="15" fill="#9bd585" opacity=".88"/>
+                <text x="125" y="188" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">跟随</text>
+                <text x="125" y="199" text-anchor="middle" fill="#fff" font-size="8" font-family="SF Mono, monospace" opacity=".9">+2%</text>
+
+                <!-- 群 5: 落后群 (左上, 最接近 BTC) -->
+                <circle cx="114" cy="125" r="13" fill="#b4baa7" opacity=".88"/>
+                <text x="114" y="124" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">落后</text>
+                <text x="114" y="134" text-anchor="middle" fill="#fff" font-size="7.5" font-family="SF Mono, monospace" opacity=".9">+0.5%</text>
+              </svg>
+
+              <div class="pr-narrative" style="border-left-color:var(--bull);background:rgba(46,160,67,.05);">
+                5 个群都跑赢 BTC。<strong>领涨群（WIF / PEPE / BONK）涨得最猛 — 投机情绪在回来</strong>。
+              </div>
+
+              <!-- 群组成员列表 -->
+              <div class="cluster-list">
+                <div class="cl-row">
+                  <span class="cl-dot" style="background:#2ea043"></span>
+                  <span class="cl-name">领涨群</span>
+                  <span class="cl-pct up">+14%</span>
+                  <span class="cl-syms">WIF · PEPE · BONK · MOG</span>
+                </div>
+                <div class="cl-row">
+                  <span class="cl-dot" style="background:#2ea043"></span>
+                  <span class="cl-name">强反弹</span>
+                  <span class="cl-pct up">+9%</span>
+                  <span class="cl-syms">TAO · GAME · FET · OP</span>
+                </div>
+                <div class="cl-row">
+                  <span class="cl-dot" style="background:#6ECC54"></span>
+                  <span class="cl-name">稳健群</span>
+                  <span class="cl-pct up">+5%</span>
+                  <span class="cl-syms">SOL · ARB · AVAX · INJ</span>
+                </div>
+                <div class="cl-row">
+                  <span class="cl-dot" style="background:#9bd585"></span>
+                  <span class="cl-name">跟随群</span>
+                  <span class="cl-pct up">+2%</span>
+                  <span class="cl-syms">ETH · ADA · LINK · DOT</span>
+                </div>
+                <div class="cl-row">
+                  <span class="cl-dot" style="background:#b4baa7"></span>
+                  <span class="cl-name">落后群</span>
+                  <span class="cl-pct flat">+0.5%</span>
+                  <span class="cl-syms">TRX · XLM · XRP</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 盯紧这几个信号 -->
+            <div class="section-h"><span>接下来盯这 3 个信号</span></div>
+            <div class="watch-list">
+              <div class="wl-item">
+                <div class="wl-dot ok"></div>
+                <div class="wl-body">
+                  <div class="wl-trigger ok">BTC 跟上、突破 <span class="v">$108,000</span></div>
+                  <div class="wl-result">→ 确认反转，可以追风险</div>
+                </div>
+              </div>
+              <div class="wl-item">
+                <div class="wl-dot warn"></div>
+                <div class="wl-body">
+                  <div class="wl-trigger warn">山寨涨幅 <span class="v">连续两天萎缩</span></div>
+                  <div class="wl-result">→ 死猫跳，准备撤离高 beta</div>
+                </div>
+              </div>
+              <div class="wl-item">
+                <div class="wl-dot bear"></div>
+                <div class="wl-body">
+                  <div class="wl-trigger">BTC 跌破前低 <span class="v">$103,000</span></div>
+                  <div class="wl-result">→ 假反弹，避险继续</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ====================== 子页 · 异动 ====================== -->
+        <div class="subscreen" data-subscreen="movers">
+          <div class="content">
 
           <!-- === 我的自选 mini 摘要 — 切到异动 tab 也能瞄一眼自己的币 === -->
           <div class="my-watch-strip">
@@ -2873,23 +4805,6 @@
             </div>
           </div>
 
-          <!-- AI 简报 — 把 5 个角度的现状混合成一段话 -->
-          <div class="brief">
-            <div class="brief-label">
-              <span>● AI 简报</span>
-              <span class="lt">2 分钟前 · 14:23</span>
-            </div>
-            <p><strong>早期山寨币轮动。</strong>L1 集群（SOL、TON、APT）同步突破。CPI 数据低于预期，整体风险偏好抬升。</p>
-            <p>Meme 社区热度快速升温；DeFi 板块在冷却，资金流出至 Meme 和 L1。</p>
-            <div class="lens-row">
-              <span class="lens hot"><span class="dot"></span>5 个异动</span>
-              <span class="lens"><span class="dot"></span>4 个集群</span>
-              <span class="lens hot"><span class="dot"></span>Meme 升温</span>
-              <span class="lens"><span class="dot"></span>2 条宏观</span>
-              <span class="lens warn"><span class="dot"></span>波动偏高</span>
-            </div>
-          </div>
-
           <!-- === Time-flow event ticker — "市场是事件流，不是页面" === -->
           <div class="ticker">
             <div class="ticker-tag">● MARKET FLOW · LAST 30M</div>
@@ -2934,6 +4849,45 @@
               AI 观察到 SOL 出现异常动量扩张，并伴随 L1 集群联动。
             </div>
 
+            <!-- 视觉证据 · mini K 线 — "用真实走势佐证 AI 论断" -->
+            <div class="fc-chart" onclick="event.stopPropagation(); openChart();">
+              <svg viewBox="0 0 320 100" preserveAspectRatio="none">
+                <line x1="0" y1="60" x2="320" y2="60" stroke="#6ECC54" stroke-width="0.6" stroke-dasharray="3,3" opacity=".65"/>
+                <text x="6" y="57" fill="#6ECC54" font-size="9" font-family="SF Mono, monospace" font-weight="600">178.50</text>
+                <line x1="13" y1="70" x2="13" y2="82" stroke="#2ea043" stroke-width="0.8"/><rect x="10" y="75" width="6" height="3" fill="#2ea043"/>
+                <line x1="26" y1="68" x2="26" y2="78" stroke="#2ea043" stroke-width="0.8"/><rect x="23" y="72" width="6" height="3" fill="#2ea043"/>
+                <line x1="39" y1="70" x2="39" y2="80" stroke="#e5484d" stroke-width="0.8"/><rect x="36" y="72" width="6" height="5" fill="#e5484d"/>
+                <line x1="52" y1="75" x2="52" y2="88" stroke="#e5484d" stroke-width="0.8"/><rect x="49" y="78" width="6" height="7" fill="#e5484d"/>
+                <line x1="65" y1="78" x2="65" y2="88" stroke="#2ea043" stroke-width="0.8"/><rect x="62" y="80" width="6" height="5" fill="#2ea043"/>
+                <line x1="78" y1="72" x2="78" y2="82" stroke="#2ea043" stroke-width="0.8"/><rect x="75" y="75" width="6" height="5" fill="#2ea043"/>
+                <line x1="91" y1="68" x2="91" y2="78" stroke="#2ea043" stroke-width="0.8"/><rect x="88" y="70" width="6" height="5" fill="#2ea043"/>
+                <line x1="104" y1="62" x2="104" y2="72" stroke="#2ea043" stroke-width="0.8"/><rect x="101" y="67" width="6" height="3" fill="#2ea043"/>
+                <line x1="117" y1="65" x2="117" y2="78" stroke="#e5484d" stroke-width="0.8"/><rect x="114" y="67" width="6" height="5" fill="#e5484d"/>
+                <line x1="130" y1="67" x2="130" y2="80" stroke="#e5484d" stroke-width="0.8"/><rect x="127" y="72" width="6" height="5" fill="#e5484d"/>
+                <line x1="143" y1="72" x2="143" y2="83" stroke="#e5484d" stroke-width="0.8"/><rect x="140" y="78" width="6" height="5" fill="#e5484d"/>
+                <line x1="156" y1="75" x2="156" y2="88" stroke="#2ea043" stroke-width="0.8"/><rect x="153" y="78" width="6" height="5" fill="#2ea043"/>
+                <line x1="169" y1="65" x2="169" y2="78" stroke="#2ea043" stroke-width="0.8"/><rect x="166" y="67" width="6" height="10" fill="#2ea043"/>
+                <line x1="182" y1="62" x2="182" y2="72" stroke="#2ea043" stroke-width="0.8"/><rect x="179" y="65" width="6" height="3" fill="#2ea043"/>
+                <rect x="194" y="3" width="11" height="94" fill="rgba(110,204,84,0.10)"/>
+                <line x1="198" y1="50" x2="198" y2="65" stroke="#2ea043" stroke-width="1"/><rect x="194" y="55" width="8" height="12" fill="#2ea043"/>
+                <line x1="211" y1="45" x2="211" y2="55" stroke="#2ea043" stroke-width="0.8"/><rect x="208" y="48" width="6" height="5" fill="#2ea043"/>
+                <line x1="224" y1="38" x2="224" y2="50" stroke="#2ea043" stroke-width="0.8"/><rect x="221" y="40" width="6" height="8" fill="#2ea043"/>
+                <line x1="237" y1="38" x2="237" y2="48" stroke="#e5484d" stroke-width="0.8"/><rect x="234" y="40" width="6" height="3" fill="#e5484d"/>
+                <line x1="250" y1="32" x2="250" y2="45" stroke="#2ea043" stroke-width="0.8"/><rect x="247" y="35" width="6" height="8" fill="#2ea043"/>
+                <line x1="263" y1="30" x2="263" y2="38" stroke="#2ea043" stroke-width="0.8"/><rect x="260" y="31" width="6" height="4" fill="#2ea043"/>
+                <line x1="276" y1="25" x2="276" y2="35" stroke="#2ea043" stroke-width="0.8"/><rect x="273" y="28" width="6" height="4" fill="#2ea043"/>
+                <line x1="289" y1="22" x2="289" y2="31" stroke="#e5484d" stroke-width="0.8"/><rect x="286" y="25" width="6" height="3" fill="#e5484d"/>
+                <line x1="302" y1="18" x2="302" y2="28" stroke="#2ea043" stroke-width="0.8"/><rect x="299" y="20" width="6" height="5" fill="#2ea043"/>
+                <line x1="0" y1="20" x2="305" y2="20" stroke="#2ea043" stroke-width="0.4" stroke-dasharray="1,2" opacity=".5"/>
+                <rect x="282" y="13" width="36" height="13" fill="#2ea043" rx="2"/>
+                <text x="300" y="22" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Mono, monospace" font-weight="600">184.32</text>
+              </svg>
+              <div class="fc-chart-foot">
+                <span>SOL/USDT · 15m · 24h</span>
+                <span class="more">查看完整 K 线 →</span>
+              </div>
+            </div>
+
             <!-- 3-Layer：Discover → Understand → Action（Market Flow UI 第 7 章 Narrative Layer） -->
             <div class="focus-layer">
               <div class="ln">1 · DISCOVER</div>
@@ -2968,6 +4922,9 @@
               <div class="nm-row"><span class="nm">Meme 板块</span><span class="stag sector">轮动</span></div>
               <div class="obs-1">资金从 L1 流向 Meme · 社交提及 +180%</div>
             </div>
+            <svg class="mc-spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,26 8,24 16,22 24,18 32,13 40,8 48,5 60,3" fill="none" stroke="#2ea043" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
             <div class="right"><div class="px">板块</div><div class="pct up">+6.2%</div></div>
           </div>
 
@@ -2977,6 +4934,9 @@
               <div class="nm-row"><span class="nm">ARB</span><span class="stag reversal">反转</span></div>
               <div class="obs-1">$0.745 触发清算瀑布,卖出量 3.2× 平常</div>
             </div>
+            <svg class="mc-spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,8 8,9 16,7 24,12 32,17 40,22 48,26 60,29" fill="none" stroke="#e5484d" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
             <div class="right"><div class="px">$0.728</div><div class="pct down">−5.1%</div></div>
           </div>
 
@@ -2986,6 +4946,9 @@
               <div class="nm-row"><span class="nm">TAO</span><span class="stag volume">量能</span></div>
               <div class="obs-1">成交量 +680% 价格走平 — 安静吸筹</div>
             </div>
+            <svg class="mc-spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,17 8,18 16,15 24,17 32,14 40,16 48,13 60,12" fill="none" stroke="#d98c10" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
             <div class="right"><div class="px">$472.10</div><div class="pct up">+2.8%</div></div>
           </div>
 
@@ -2995,6 +4958,9 @@
               <div class="nm-row"><span class="nm">BTC.D 主导率</span><span class="stag structure">结构</span></div>
               <div class="obs-1">连续 3h 走弱 · 早期山寨季信号</div>
             </div>
+            <svg class="mc-spark" viewBox="0 0 60 32" preserveAspectRatio="none">
+              <polyline points="0,10 8,11 16,13 24,14 32,16 40,17 48,19 60,21" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
             <div class="right"><div class="px">52.4%</div><div class="pct down">−0.6%</div></div>
           </div>
 
@@ -3003,16 +4969,9 @@
         </div>
       </div>
 
-      <!-- ====================== 联动 ====================== -->
-      <div class="screen" data-screen="pulse">
-        <div class="appbar">
-          <div class="title-block">
-            <div class="title">联动</div>
-            <div class="subtitle">走势相似的 symbol · 4 个集群</div>
-          </div>
-        </div>
-
-        <div class="content">
+        <!-- ====================== 子页 · 联动 ====================== -->
+        <div class="subscreen" data-subscreen="similar">
+          <div class="content">
 
           <!-- AI Focus — 当前最强联动 -->
           <div class="card focus momentum" onclick="openDrawer()">
@@ -3110,22 +5069,15 @@
         </div>
       </div>
 
-      <!-- ====================== 轮动 ====================== -->
-      <div class="screen" data-screen="sectors">
-        <div class="appbar">
-          <div class="title-block">
-            <div class="title">轮动</div>
-            <div class="subtitle">板块相对 BTC 表现 · 24h</div>
+        <!-- ====================== 子页 · 轮动 ====================== -->
+        <div class="subscreen" data-subscreen="rotation">
+          <div class="chips">
+            <div class="chip active">24h</div>
+            <div class="chip">7d</div>
+            <div class="chip">30d</div>
           </div>
-        </div>
 
-        <div class="chips">
-          <div class="chip active">24h</div>
-          <div class="chip">7d</div>
-          <div class="chip">30d</div>
-        </div>
-
-        <div class="content">
+          <div class="content">
 
           <!-- AI Focus — 当前轮动主线 -->
           <div class="card focus" style="padding:16px;margin-bottom:14px">
@@ -3215,24 +5167,17 @@
         </div>
       </div>
 
-      <!-- ====================== 舆情 ====================== -->
-      <div class="screen" data-screen="watchlist">
-        <div class="appbar">
-          <div class="title-block">
-            <div class="title">舆情</div>
-            <div class="subtitle">散户群聊监控 · 12 群 · 近 1h</div>
+        <!-- ====================== 子页 · 舆情 ====================== -->
+        <div class="subscreen" data-subscreen="buzz">
+          <div class="chips">
+            <div class="chip active">提及最多 <span class="ico-arrow">↓</span></div>
+            <div class="chip">一致看多</div>
+            <div class="chip">一致看空</div>
+            <div class="chip">分歧大</div>
+            <div class="chip">新晋热门</div>
           </div>
-        </div>
 
-        <div class="chips">
-          <div class="chip active">提及最多 <span class="ico-arrow">↓</span></div>
-          <div class="chip">一致看多</div>
-          <div class="chip">一致看空</div>
-          <div class="chip">分歧大</div>
-          <div class="chip">新晋热门</div>
-        </div>
-
-        <div class="content">
+          <div class="content">
 
           <!-- 数据来源条 -->
           <div class="src-strip">
@@ -3481,24 +5426,17 @@
         </div>
       </div>
 
-      <!-- ====================== 资讯 ====================== -->
-      <div class="screen" data-screen="alerts">
-        <div class="appbar">
-          <div class="title-block">
-            <div class="title">资讯</div>
-            <div class="subtitle">媒体 · 基本面 · 政策</div>
+        <!-- ====================== 子页 · 资讯 ====================== -->
+        <div class="subscreen" data-subscreen="news">
+          <div class="chips">
+            <div class="chip active">全部</div>
+            <div class="chip">ETF</div>
+            <div class="chip">上币</div>
+            <div class="chip">宏观</div>
+            <div class="chip">监管</div>
           </div>
-        </div>
 
-        <div class="chips">
-          <div class="chip active">全部</div>
-          <div class="chip">ETF</div>
-          <div class="chip">上币</div>
-          <div class="chip">宏观</div>
-          <div class="chip">监管</div>
-        </div>
-
-        <div class="content">
+          <div class="content">
 
           <!-- AI Focus — 当前最影响后市的一条 -->
           <div class="card focus" onclick="openDrawer()" style="padding:16px">
@@ -3590,6 +5528,164 @@
               <span class="a-pill">SUI</span>
               <span class="a-pill">CETUS</span>
             </div>
+          </div>
+
+          </div>
+        </div>
+      </div>
+      <!-- close .screen[data-screen="intel"] -->
+
+      <!-- ====================== 我的 ====================== -->
+      <div class="screen" data-screen="me">
+        <div class="content">
+
+          <!-- 个人信息 -->
+          <div class="profile-card">
+            <div class="avatar">i</div>
+            <div class="profile-info">
+              <div class="name">icheer</div>
+              <div class="email">icheeringsoul@gmail.com</div>
+            </div>
+            <div class="gear">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4"/></svg>
+            </div>
+          </div>
+
+          <!-- 订阅信息 -->
+          <div class="plan-card">
+            <span class="plan-badge">PRO</span>
+            <div class="plan-info">
+              <div class="plan-title">Watchtower Pro 订阅中</div>
+              <div class="plan-meta">下次续费 2026-06-15 · $19/月</div>
+            </div>
+            <button class="plan-manage">管理</button>
+          </div>
+
+          <!-- 交易所 API 密钥 -->
+          <div class="section-h" style="padding-top:8px;">
+            <span>交易所 API</span>
+            <span class="more">+ 添加</span>
+          </div>
+
+          <div class="api-row">
+            <div class="api-logo binance">B</div>
+            <div class="api-info">
+              <div class="api-name">Binance</div>
+              <div class="api-meta">
+                <span class="status-dot ok"></span>
+                已连接 · 读取 + 现货交易
+              </div>
+              <div class="api-meta">Key: ••••••••wH3x</div>
+            </div>
+            <button class="api-action">管理</button>
+          </div>
+
+          <div class="api-row empty">
+            <div class="api-logo gray">+</div>
+            <div class="api-info">
+              <div class="api-name">添加交易所</div>
+              <div class="api-meta">Bybit · OKX · Coinbase · Bitget</div>
+            </div>
+          </div>
+
+          <!-- AI 模型 API -->
+          <div class="section-h">
+            <span>AI 模型 API</span>
+            <span class="more">切换</span>
+          </div>
+
+          <div class="api-row">
+            <div class="api-logo ai">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.7 5.7 1.9-5.7 1.9L12 17.2l-1.9-5.7L4.4 9.6l5.7-1.9z"/></svg>
+            </div>
+            <div class="api-info">
+              <div class="api-name">Anthropic Claude</div>
+              <div class="api-meta">
+                <span class="status-dot ok"></span>
+                已连接 · claude-opus-4-6
+              </div>
+              <div class="api-meta">本月用量 $12.40 / $50 限额</div>
+            </div>
+            <button class="api-action">管理</button>
+          </div>
+
+          <!-- Agent 偏好 -->
+          <div class="section-h">
+            <span>Agent 偏好</span>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-label">
+              <div class="t">风险偏好</div>
+              <div class="d">影响仓位建议的激进程度</div>
+            </div>
+            <div class="seg-control">
+              <span>保守</span>
+              <span class="active">平衡</span>
+              <span>激进</span>
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-label">
+              <div class="t">操作权限</div>
+              <div class="d">不在线时 Agent 能做什么</div>
+            </div>
+            <div class="seg-control">
+              <span class="active">只建议</span>
+              <span>小额自动</span>
+              <span>全权</span>
+            </div>
+          </div>
+
+          <div class="pref-row simple">
+            <div class="pref-label">
+              <div class="t">自动止损</div>
+              <div class="d">触发止损条件时立即执行</div>
+            </div>
+            <div class="switch on"></div>
+          </div>
+
+          <div class="pref-row simple">
+            <div class="pref-label">
+              <div class="t">自动止盈</div>
+              <div class="d">达到目标价自动落袋</div>
+            </div>
+            <div class="switch"></div>
+          </div>
+
+          <!-- 通知 -->
+          <div class="section-h">
+            <span>通知</span>
+          </div>
+          <div class="pref-row simple">
+            <span class="t">异动推送</span>
+            <div class="switch on"></div>
+          </div>
+          <div class="pref-row simple">
+            <span class="t">价格提醒</span>
+            <div class="switch on"></div>
+          </div>
+          <div class="pref-row simple">
+            <span class="t">资讯通知</span>
+            <div class="switch"></div>
+          </div>
+
+          <!-- 其他 -->
+          <div class="section-h">
+            <span>其他</span>
+          </div>
+          <div class="link-row">
+            <span>关于 Watchtower</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+          <div class="link-row">
+            <span>使用帮助</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+          <div class="link-row danger">
+            <span>退出登录</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
           </div>
 
         </div>
@@ -3832,7 +5928,7 @@
           <div class="detail-cta">
             <div class="btn-row">
               <button class="btn-ghost" onclick="openChat()">问 Agent</button>
-              <button class="btn-primary" onclick="openTrade()">去交易 SOL</button>
+              <button class="btn-primary" onclick="openChart()">查看 K 线</button>
             </div>
           </div>
 
@@ -3925,49 +6021,93 @@
       </div>
     </div>
 
-    <!-- 交易页（深层）-->
-    <div class="trade-page" id="tradePage">
+    <!-- K 线页（深层，从详情/自选进入）— 币安风格 -->
+    <div class="trade-page" id="chartPage">
       <div class="trade-head">
-        <button class="chat-back" onclick="closeTrade()">
+        <button class="chat-back" onclick="closeChart()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         </button>
         <div class="pair">
           <div class="p1">SOL/USDT
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
           </div>
-          <div class="p2"><span class="v">$184.32</span> · <span class="up">+8.4%</span> · 24h</div>
         </div>
-        <button class="icon-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>
-        </button>
+        <div style="display:flex;gap:14px;align-items:center;color:var(--text-3);">
+          <button style="background:none;border:none;color:var(--accent);padding:0;cursor:pointer;display:flex;align-items:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5z"/></svg>
+          </button>
+          <button style="background:none;border:none;color:var(--warn);padding:0;cursor:pointer;display:flex;align-items:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7h7l-5.5 4.5L18 22l-6-4.5L6 22l1.5-8.5L2 9h7z"/></svg>
+          </button>
+          <button style="background:none;border:none;color:var(--text-3);padding:0;cursor:pointer;display:flex;align-items:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="trade-body">
 
-        <!-- K 线 + 时间周期 -->
-        <div class="trade-chart">
-          <div class="tc-tabs">
-            <div class="tc-tab">1m</div>
-            <div class="tc-tab">5m</div>
-            <div class="tc-tab active">15m</div>
-            <div class="tc-tab">1h</div>
-            <div class="tc-tab">4h</div>
-            <div class="tc-tab">1D</div>
-            <div style="margin-left:auto;display:flex;gap:6px;">
-              <div class="tc-tab">指标</div>
+        <!-- 价格 + 24h 信息 -->
+        <div class="price-summary">
+          <div class="price-left">
+            <div class="price-big up">184.32 <span class="arr">↗</span></div>
+            <div class="price-meta">$184.32 <span class="chg up">+8.40%</span></div>
+            <div class="tags-row">
+              <span class="tag">L1 公链</span>
+              <span class="tag">动量突破</span>
             </div>
           </div>
-          <svg viewBox="0 0 320 200" style="width:100%;height:200px;display:block;">
+          <div class="price-right">
+            <span class="pr-l">24h 最高</span><span class="pr-v">186.40</span>
+            <span class="pr-l">24h 量(SOL)</span><span class="pr-v">4.82M</span>
+            <span class="pr-l">24h 最低</span><span class="pr-v">169.80</span>
+            <span class="pr-l">24h 额(USDT)</span><span class="pr-v">8.90亿</span>
+          </div>
+        </div>
+
+        <!-- 时间周期 + 工具 -->
+        <div class="tf-bar">
+          <span class="tf-tab">分时</span>
+          <span class="tf-tab active">15分</span>
+          <span class="tf-tab">1小时</span>
+          <span class="tf-tab">4小时</span>
+          <span class="tf-tab">1天</span>
+          <span class="tf-tab">更多 ▾</span>
+          <div class="tf-tools">
+            <span style="font-size:13px;">深度</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </div>
+        </div>
+
+        <!-- MA 图例 -->
+        <div class="ma-legend">
+          <span style="color:#f5a623">MA(7): 182.40</span>
+          <span style="color:#ec4899">MA(25): 178.65</span>
+          <span style="color:#7c3aed">MA(99): 176.20</span>
+        </div>
+
+        <!-- 主图（K 线 + MA + 成交量）-->
+        <div class="chart-area-pro">
+          <svg viewBox="0 0 360 320" preserveAspectRatio="none" style="height:320px;">
             <defs>
-              <pattern id="tradegrid" width="40" height="32" patternUnits="userSpaceOnUse">
+              <pattern id="tradegrid2" width="40" height="32" patternUnits="userSpaceOnUse">
                 <path d="M40 0H0v32" fill="none" stroke="#e3e8db" stroke-width="0.5"/>
               </pattern>
             </defs>
-            <rect width="320" height="200" fill="url(#tradegrid)"/>
-            <!-- Breakout line -->
-            <line x1="0" y1="118" x2="320" y2="118" stroke="#6ECC54" stroke-width="0.8" stroke-dasharray="4,4" opacity=".6"/>
-            <text x="6" y="115" fill="#6ECC54" font-size="9" font-family="SF Mono, monospace" font-weight="600">178.50 突破位</text>
-            <!-- 24 candles -->
+            <rect width="330" height="200" fill="url(#tradegrid2)"/>
+
+            <!-- 价格轴标签（右侧）-->
+            <text x="335" y="14" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">186.40</text>
+            <text x="335" y="54" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">183.55</text>
+            <text x="335" y="94" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">180.70</text>
+            <text x="335" y="134" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">177.85</text>
+            <text x="335" y="174" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">175.00</text>
+
+            <!-- 突破位虚线 -->
+            <line x1="0" y1="118" x2="330" y2="118" stroke="#6ECC54" stroke-width="0.6" stroke-dasharray="3,3" opacity=".55"/>
+
+            <!-- 24 candles（保留原数据）-->
             <line x1="13" y1="138" x2="13" y2="160" stroke="#2ea043" stroke-width="1"/><rect x="9" y="147" width="8" height="4" fill="#2ea043"/>
             <line x1="26" y1="133" x2="26" y2="151" stroke="#2ea043" stroke-width="1"/><rect x="22" y="142" width="8" height="4" fill="#2ea043"/>
             <line x1="39" y1="138" x2="39" y2="156" stroke="#e5484d" stroke-width="1"/><rect x="35" y="142" width="8" height="9" fill="#e5484d"/>
@@ -3982,8 +6122,6 @@
             <line x1="156" y1="147" x2="156" y2="170" stroke="#2ea043" stroke-width="1"/><rect x="152" y="151" width="8" height="9" fill="#2ea043"/>
             <line x1="169" y1="129" x2="169" y2="151" stroke="#2ea043" stroke-width="1"/><rect x="165" y="133" width="8" height="18" fill="#2ea043"/>
             <line x1="182" y1="124" x2="182" y2="142" stroke="#2ea043" stroke-width="1"/><rect x="178" y="129" width="8" height="5" fill="#2ea043"/>
-            <!-- BREAKOUT -->
-            <rect x="190" y="6" width="16" height="180" fill="rgba(110,204,84,0.07)"/>
             <line x1="198" y1="100" x2="198" y2="129" stroke="#2ea043" stroke-width="1.2"/><rect x="193" y="105" width="10" height="24" fill="#2ea043"/>
             <line x1="211" y1="90" x2="211" y2="111" stroke="#2ea043" stroke-width="1"/><rect x="207" y="95" width="8" height="10" fill="#2ea043"/>
             <line x1="224" y1="75" x2="224" y2="100" stroke="#2ea043" stroke-width="1"/><rect x="220" y="80" width="8" height="15" fill="#2ea043"/>
@@ -3994,296 +6132,321 @@
             <line x1="289" y1="44" x2="289" y2="62" stroke="#e5484d" stroke-width="1"/><rect x="285" y="50" width="8" height="6" fill="#e5484d"/>
             <line x1="302" y1="35" x2="302" y2="55" stroke="#2ea043" stroke-width="1"/><rect x="298" y="40" width="8" height="11" fill="#2ea043"/>
 
-            <!-- price tag -->
-            <rect x="280" y="33" width="38" height="14" fill="#2ea043" rx="2"/>
-            <text x="299" y="43" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Mono, monospace" font-weight="600">184.32</text>
+            <!-- MA(7) 黄色 -->
+            <polyline points="13,156 26,154 39,153 52,151 65,150 78,149 91,148 104,146 117,144 130,143 143,142 156,140 169,137 182,132 198,118 211,105 224,93 237,82 250,73 263,65 276,57 289,52 302,47" fill="none" stroke="#f5a623" stroke-width="1.2" stroke-linejoin="round"/>
+
+            <!-- MA(25) 粉色 -->
+            <polyline points="13,156 26,155 39,154 52,153 65,153 78,152 91,151 104,150 117,149 130,148 143,147 156,146 169,144 182,141 198,135 211,128 224,120 237,112 250,103 263,95 276,87 289,80 302,73" fill="none" stroke="#ec4899" stroke-width="1.2" stroke-linejoin="round"/>
+
+            <!-- MA(99) 紫色 -->
+            <polyline points="13,156 26,156 39,156 52,156 65,156 78,156 91,155 104,155 117,154 130,154 143,153 156,153 169,152 182,151 198,149 211,146 224,141 237,135 250,128 263,120 276,112 289,105 302,98" fill="none" stroke="#7c3aed" stroke-width="1.2" stroke-linejoin="round"/>
+
+            <!-- 当前价标签 -->
+            <line x1="0" y1="35" x2="330" y2="35" stroke="#2ea043" stroke-width="0.4" stroke-dasharray="2,3" opacity=".5"/>
+            <rect x="290" y="28" width="40" height="14" fill="#2ea043" rx="2"/>
+            <text x="310" y="38" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Mono, monospace" font-weight="600">184.32</text>
+
+            <!-- 主图/成交量 分隔 -->
+            <line x1="0" y1="210" x2="330" y2="210" stroke="#e3e8db" stroke-width="0.5"/>
+
+            <!-- 成交量柱（与 candle 对齐） y=300 anchor -->
+            <rect x="9" y="282" width="8" height="18" fill="#2ea043"/>
+            <rect x="22" y="278" width="8" height="22" fill="#2ea043"/>
+            <rect x="35" y="280" width="8" height="20" fill="#e5484d"/>
+            <rect x="48" y="270" width="8" height="30" fill="#e5484d"/>
+            <rect x="61" y="276" width="8" height="24" fill="#2ea043"/>
+            <rect x="74" y="278" width="8" height="22" fill="#2ea043"/>
+            <rect x="87" y="282" width="8" height="18" fill="#2ea043"/>
+            <rect x="100" y="284" width="8" height="16" fill="#2ea043"/>
+            <rect x="113" y="278" width="8" height="22" fill="#e5484d"/>
+            <rect x="126" y="282" width="8" height="18" fill="#e5484d"/>
+            <rect x="139" y="278" width="8" height="22" fill="#e5484d"/>
+            <rect x="152" y="280" width="8" height="20" fill="#2ea043"/>
+            <rect x="165" y="270" width="8" height="30" fill="#2ea043"/>
+            <rect x="178" y="282" width="8" height="18" fill="#2ea043"/>
+            <rect x="193" y="232" width="10" height="68" fill="#2ea043"/>
+            <rect x="207" y="252" width="8" height="48" fill="#2ea043"/>
+            <rect x="220" y="245" width="8" height="55" fill="#2ea043"/>
+            <rect x="233" y="265" width="8" height="35" fill="#e5484d"/>
+            <rect x="246" y="248" width="8" height="52" fill="#2ea043"/>
+            <rect x="259" y="258" width="8" height="42" fill="#2ea043"/>
+            <rect x="272" y="252" width="8" height="48" fill="#2ea043"/>
+            <rect x="285" y="262" width="8" height="38" fill="#e5484d"/>
+            <rect x="298" y="248" width="8" height="52" fill="#2ea043"/>
+
+            <!-- VOL MA(5) 黄 -->
+            <polyline points="13,288 26,286 39,283 52,282 65,283 78,283 91,284 104,284 117,283 130,283 143,282 156,282 169,278 182,278 198,260 211,255 224,253 237,255 250,255 263,256 276,256 289,257 302,255" fill="none" stroke="#f5a623" stroke-width="1" stroke-linejoin="round"/>
+            <!-- VOL MA(10) 紫 -->
+            <polyline points="13,290 26,289 39,288 52,287 65,287 78,287 91,287 104,287 117,286 130,286 143,285 156,285 169,283 182,282 198,275 211,268 224,263 237,262 250,262 263,262 276,262 289,263 302,263" fill="none" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round"/>
+
+            <!-- 时间轴 -->
+            <text x="40" y="316" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">2026-05-15 14:15</text>
+            <text x="165" y="316" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">18:15</text>
+            <text x="290" y="316" text-anchor="middle" fill="#8a9181" font-size="9" font-family="SF Mono, monospace">22:15</text>
           </svg>
         </div>
 
-        <!-- 盘口 -->
-        <div class="ob-block">
-          <div class="ob-header">
-            <span>价格 (USDT)</span>
-            <span>数量 (SOL)</span>
-          </div>
-          <!-- 卖盘 -->
-          <div class="ob-row"><div class="depth ask" style="width:60%;"></div><span class="px ask">184.85</span><span class="sz">128.4</span></div>
-          <div class="ob-row"><div class="depth ask" style="width:42%;"></div><span class="px ask">184.72</span><span class="sz">86.1</span></div>
-          <div class="ob-row"><div class="depth ask" style="width:78%;"></div><span class="px ask">184.58</span><span class="sz">204.2</span></div>
-          <div class="ob-row"><div class="depth ask" style="width:31%;"></div><span class="px ask">184.45</span><span class="sz">52.7</span></div>
-          <div class="ob-row"><div class="depth ask" style="width:55%;"></div><span class="px ask">184.38</span><span class="sz">110.5</span></div>
+        <!-- 成交量 legend -->
+        <div class="vol-legend">
+          <span>Vol: <strong>33,057</strong></span>
+          <span style="color:#f5a623">MA(5): 32,913</span>
+          <span style="color:#7c3aed">MA(10): 53,972</span>
+        </div>
 
-          <div class="ob-mid">
-            <span class="arrow">↑</span>
-            <span>184.32</span>
-            <span style="color:var(--text-3);font-size:11px;font-weight:400;">≈ $184.32</span>
+        <!-- 订单委托 / 最新成交 tab -->
+        <div class="ob-tab-row">
+          <span class="otb active" data-obtab="book">委托订单</span>
+          <span class="otb" data-obtab="trades">最新成交</span>
+        </div>
+
+        <div class="ob-content">
+          <!-- 订单委托 -->
+          <div class="ob-panel active" data-obpanel="book">
+            <div class="ob-block">
+              <div class="ob-header">
+                <span>价格 (USDT)</span>
+                <span>数量 (SOL)</span>
+              </div>
+              <div class="ob-row"><div class="depth ask" style="width:60%;"></div><span class="px ask">184.85</span><span class="sz">128.4</span></div>
+              <div class="ob-row"><div class="depth ask" style="width:42%;"></div><span class="px ask">184.72</span><span class="sz">86.1</span></div>
+              <div class="ob-row"><div class="depth ask" style="width:78%;"></div><span class="px ask">184.58</span><span class="sz">204.2</span></div>
+              <div class="ob-row"><div class="depth ask" style="width:31%;"></div><span class="px ask">184.45</span><span class="sz">52.7</span></div>
+              <div class="ob-row"><div class="depth ask" style="width:55%;"></div><span class="px ask">184.38</span><span class="sz">110.5</span></div>
+
+              <div class="ob-mid">
+                <span class="arrow">↑</span>
+                <span>184.32</span>
+                <span style="color:var(--text-3);font-size:11px;font-weight:400;">≈ $184.32</span>
+              </div>
+
+              <div class="ob-row"><div class="depth bid" style="width:64%;"></div><span class="px bid">184.28</span><span class="sz">142.8</span></div>
+              <div class="ob-row"><div class="depth bid" style="width:40%;"></div><span class="px bid">184.15</span><span class="sz">78.3</span></div>
+              <div class="ob-row"><div class="depth bid" style="width:82%;"></div><span class="px bid">184.02</span><span class="sz">218.9</span></div>
+              <div class="ob-row"><div class="depth bid" style="width:36%;"></div><span class="px bid">183.88</span><span class="sz">65.4</span></div>
+              <div class="ob-row"><div class="depth bid" style="width:52%;"></div><span class="px bid">183.75</span><span class="sz">104.1</span></div>
+            </div>
+          </div>
+
+          <!-- 最新成交 -->
+          <div class="ob-panel" data-obpanel="trades">
+            <div class="trades-block">
+              <div class="trades-header">
+                <span>价格 (USDT)</span>
+                <span>数量 (SOL)</span>
+                <span>时间</span>
+              </div>
+              <div class="trade-row"><span class="tr-px buy">184.32</span><span class="tr-sz">0.85</span><span class="tr-t">14:23:18</span></div>
+              <div class="trade-row"><span class="tr-px sell">184.30</span><span class="tr-sz">1.20</span><span class="tr-t">14:23:15</span></div>
+              <div class="trade-row"><span class="tr-px buy">184.35</span><span class="tr-sz">0.42</span><span class="tr-t">14:23:10</span></div>
+              <div class="trade-row"><span class="tr-px sell">184.28</span><span class="tr-sz">2.50</span><span class="tr-t">14:23:05</span></div>
+              <div class="trade-row"><span class="tr-px buy">184.32</span><span class="tr-sz">0.15</span><span class="tr-t">14:22:58</span></div>
+              <div class="trade-row"><span class="tr-px buy">184.40</span><span class="tr-sz">1.10</span><span class="tr-t">14:22:50</span></div>
+              <div class="trade-row"><span class="tr-px sell">184.25</span><span class="tr-sz">0.75</span><span class="tr-t">14:22:42</span></div>
+              <div class="trade-row"><span class="tr-px buy">184.32</span><span class="tr-sz">3.20</span><span class="tr-t">14:22:35</span></div>
+              <div class="trade-row"><span class="tr-px sell">184.30</span><span class="tr-sz">0.50</span><span class="tr-t">14:22:28</span></div>
+              <div class="trade-row"><span class="tr-px buy">184.38</span><span class="tr-sz">1.85</span><span class="tr-t">14:22:20</span></div>
+              <div class="trade-row"><span class="tr-px sell">184.28</span><span class="tr-sz">0.90</span><span class="tr-t">14:22:05</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 底部固定动作栏 — 只剩买/卖 -->
+      <div class="chart-actions">
+        <button class="ca-buy" onclick="openTrade('buy')">买入</button>
+        <button class="ca-sell" onclick="openTrade('sell')">卖出</button>
+      </div>
+    </div>
+
+    <!-- 交易执行页（币安风格 · 左盘口右表单 2 列）-->
+    <div class="trade-page" id="tradePage">
+      <div class="trade-head">
+        <button class="chat-back" onclick="closeTrade()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="pair" style="flex:1"></div>
+      </div>
+
+      <!-- 交易对 header -->
+      <div class="pair-header">
+        <div>
+          <div class="pn">SOL/USDT <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
+          <div class="pc up"><span id="tradeTitle">买入</span> · +8.40%</div>
+        </div>
+      </div>
+
+      <!-- 两列布局：左盘口 + 右订单表单 -->
+      <div class="trade-2col">
+
+        <!-- 左：盘口 -->
+        <div class="trade-left">
+          <div class="lev-switch">
+            <span>杠杆</span>
+            <div class="switch"></div>
+          </div>
+
+          <div class="ob-header-row">
+            <span>价格(USDT)</span>
+            <span>数量(SOL)</span>
+          </div>
+
+          <!-- 卖盘（从高到低）-->
+          <div class="ob-row-pro ask"><div class="depth" style="width:78%"></div><span class="px">184.85</span><span class="sz">128.4</span></div>
+          <div class="ob-row-pro ask"><div class="depth" style="width:55%"></div><span class="px">184.72</span><span class="sz">86.1</span></div>
+          <div class="ob-row-pro ask"><div class="depth" style="width:92%"></div><span class="px">184.58</span><span class="sz">204.2</span></div>
+          <div class="ob-row-pro ask"><div class="depth" style="width:40%"></div><span class="px">184.45</span><span class="sz">52.7</span></div>
+          <div class="ob-row-pro ask"><div class="depth" style="width:65%"></div><span class="px">184.38</span><span class="sz">110.5</span></div>
+          <div class="ob-row-pro ask"><div class="depth" style="width:50%"></div><span class="px">184.35</span><span class="sz">88.2</span></div>
+
+          <!-- 中间大价 -->
+          <div class="ob-mid-big">
+            <div class="v">184.32</div>
+            <div class="vs">≈ $184.32</div>
           </div>
 
           <!-- 买盘 -->
-          <div class="ob-row"><div class="depth bid" style="width:64%;"></div><span class="px bid">184.28</span><span class="sz">142.8</span></div>
-          <div class="ob-row"><div class="depth bid" style="width:40%;"></div><span class="px bid">184.15</span><span class="sz">78.3</span></div>
-          <div class="ob-row"><div class="depth bid" style="width:82%;"></div><span class="px bid">184.02</span><span class="sz">218.9</span></div>
-          <div class="ob-row"><div class="depth bid" style="width:36%;"></div><span class="px bid">183.88</span><span class="sz">65.4</span></div>
-          <div class="ob-row"><div class="depth bid" style="width:52%;"></div><span class="px bid">183.75</span><span class="sz">104.1</span></div>
-        </div>
+          <div class="ob-row-pro bid"><div class="depth" style="width:80%"></div><span class="px">184.28</span><span class="sz">142.8</span></div>
+          <div class="ob-row-pro bid"><div class="depth" style="width:50%"></div><span class="px">184.15</span><span class="sz">78.3</span></div>
+          <div class="ob-row-pro bid"><div class="depth" style="width:95%"></div><span class="px">184.02</span><span class="sz">218.9</span></div>
+          <div class="ob-row-pro bid"><div class="depth" style="width:45%"></div><span class="px">183.88</span><span class="sz">65.4</span></div>
+          <div class="ob-row-pro bid"><div class="depth" style="width:65%"></div><span class="px">183.75</span><span class="sz">104.1</span></div>
+          <div class="ob-row-pro bid"><div class="depth" style="width:42%"></div><span class="px">183.62</span><span class="sz">72.5</span></div>
 
-        <!-- Buy/Sell tabs -->
-        <div class="bs-tabs">
-          <div class="bs-tab active buy" onclick="toggleBS(this,'buy')">买入</div>
-          <div class="bs-tab" onclick="toggleBS(this,'sell')">卖出</div>
-        </div>
-
-        <div class="order-type-row">
-          <div class="ot-chip active">限价</div>
-          <div class="ot-chip">市价</div>
-          <div class="ot-chip">止损</div>
-        </div>
-
-        <div class="field-block">
-          <span class="fl">价格</span>
-          <input type="text" value="184.30" />
-          <span class="fu">USDT</span>
-        </div>
-
-        <div class="field-block">
-          <span class="fl">数量</span>
-          <input type="text" placeholder="0.00" />
-          <span class="fu">SOL</span>
-        </div>
-
-        <div class="lev-row">
-          <div class="lev-opt">1×</div>
-          <div class="lev-opt active">3×</div>
-          <div class="lev-opt">5×</div>
-          <div class="lev-opt">10×</div>
-          <div class="lev-opt">20×</div>
-        </div>
-
-        <button class="trade-submit buy" id="tradeSubmit">买入 SOL / USDT</button>
-
-        <!-- AI 风控提醒 -->
-        <div class="ai-hint">
-          <div class="ico">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a3 3 0 013 3v6a3 3 0 11-6 0V5a3 3 0 013-3z"/><path d="M19 11a7 7 0 11-14 0"/></svg>
+          <!-- 买卖比 -->
+          <div class="ba-ratio">
+            <span class="ba-bid">51.75%</span>
+            <div class="ba-bar"><div class="ba-bid-bar" style="width:51.75%"></div></div>
+            <span class="ba-ask">48.25%</span>
           </div>
-          <div>
-            <strong>Agent 提示：</strong>当前 SOL 已突破 $178.5 上方 4×ATR，波动率偏高。如果你想买入，建议分批 + 设置 $179 止损（−2.9%）。
+
+          <!-- 精度选择 -->
+          <div class="ob-precision">
+            <select><option>0.01</option><option>0.1</option><option>1</option></select>
+            <span class="pic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </span>
           </div>
         </div>
 
-      </div>
-    </div>
+        <!-- 右：订单表单 -->
+        <div class="trade-right">
 
-    <!-- 仓位页（AI 托管）-->
-    <div class="positions-page" id="posPage">
-      <div class="pos-head">
-        <button class="chat-back" onclick="closePositions()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </button>
-        <div class="pos-title">
-          <div class="pt">仓位</div>
-          <div class="pst">3 个持仓 · Agent 托管中</div>
+          <!-- 买/卖 toggle -->
+          <div class="bs-toggle">
+            <div class="bs-btn active buy" onclick="toggleBS(this,'buy')">买入</div>
+            <div class="bs-btn sell" onclick="toggleBS(this,'sell')">卖出</div>
+          </div>
+
+          <!-- 订单类型 dropdown -->
+          <div class="order-type-dropdown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            <span class="otd-name">限价单</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+
+          <!-- 价格 -->
+          <div class="field-pro">
+            <button class="mp">−</button>
+            <div class="fp-center">
+              <div class="lbl">价格 (USDT)</div>
+              <input value="184.30" />
+            </div>
+            <button class="mp">+</button>
+            <button class="opt-btn">最优价</button>
+          </div>
+
+          <!-- 数量 -->
+          <div class="field-pro">
+            <button class="mp">−</button>
+            <div class="fp-center">
+              <div class="lbl">数量 (SOL)</div>
+              <input placeholder="0.00" />
+            </div>
+            <button class="mp">+</button>
+          </div>
+
+          <!-- 钻石滑块 -->
+          <div class="diamond-slider">
+            <div class="ds-line"></div>
+            <span class="diamond active" data-pct="0"></span>
+            <span class="spacer"></span>
+            <span class="diamond" data-pct="25"></span>
+            <span class="spacer"></span>
+            <span class="diamond" data-pct="50"></span>
+            <span class="spacer"></span>
+            <span class="diamond" data-pct="75"></span>
+            <span class="spacer"></span>
+            <span class="diamond" data-pct="100"></span>
+          </div>
+
+          <!-- 成交金额 -->
+          <div class="field-amount">成交金额 (USDT)</div>
+
+          <!-- 复选项 -->
+          <div class="checkboxes">
+            <label><input type="checkbox" /> 止盈/止损</label>
+            <label><input type="checkbox" /> 冰山单</label>
+          </div>
+
+          <!-- 余额信息 -->
+          <div class="balance-info">
+            <div class="bal-row"><span class="bk">可用 ▾</span><span><span class="v">14,420.32 USDT</span><span class="add-btn">+</span></span></div>
+            <div class="bal-row"><span class="bk">可买</span><span class="v">78.21 SOL</span></div>
+            <div class="bal-row"><span class="bk">预估手续费</span><span>−− SOL</span></div>
+          </div>
+
+          <!-- 提交 -->
+          <button class="trade-submit-pro buy" id="tradeSubmit">买入 SOL</button>
+
         </div>
-        <button class="icon-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33"/></svg>
-        </button>
       </div>
 
-      <!-- 顶部统计 -->
-      <div class="pos-stats">
-        <div class="pos-stat">
-          <div class="l">总资产</div>
-          <div class="v">$24,820</div>
-          <div class="sub">USDT</div>
-        </div>
-        <div class="pos-stat">
-          <div class="l">未实现盈亏</div>
-          <div class="v up">+$485</div>
-          <div class="sub">+1.98% · 24h</div>
-        </div>
-        <div class="pos-stat">
-          <div class="l">持仓占比</div>
-          <div class="v">42%</div>
-          <div class="sub">余 $14,420</div>
-        </div>
+      <!-- 底部 tabs + AI 提示 -->
+      <div class="trade-bottom-tabs">
+        <span class="tbt active">当前委托 <span class="cnt">(0)</span></span>
+        <span class="tbt">持有币种 <span class="cnt">(5)</span></span>
+        <span class="tbt">交易机器人</span>
       </div>
 
-      <!-- Agent 托管 banner -->
-      <div class="agent-manage">
-        <div class="amgr-ico">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
-            <path d="M12 8l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor" stroke="none"/>
+      <!-- AI 风控提醒（依旧保留 — Watchtower 的差异化）-->
+      <div class="ai-hint" style="margin: 12px 14px 22px;">
+        <div class="ico">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            <path d="M12 8l.7 2 2 .7-2 .7L12 13.4l-.7-2-2-.7 2-.7z" fill="currentColor" stroke="none"/>
           </svg>
         </div>
-        <div class="amgr-body">
-          <div class="t">Agent 托管中</div>
-          <div class="d">自动止损、风险提醒、仓位调整建议。所有操作可在日志查看。</div>
+        <div>
+          <strong>Agent 提示：</strong>建议 $179 止损（−2.9%）。波动偏高，分 2-3 批进场。
         </div>
-        <div class="switch on"></div>
-      </div>
-
-      <div class="pos-body">
-
-        <!-- 持仓 1: SOL 多 -->
-        <div class="pos-card long">
-          <div class="pos-head-row">
-            <div class="sym-logo sol">SOL</div>
-            <div class="pos-name">SOL/USDT</div>
-            <span class="side-badge long">多</span>
-            <span class="lev-badge">3×</span>
-            <div class="pos-pnl">
-              <div class="pct up">+3.4%</div>
-              <div class="amt">+$182.50</div>
-            </div>
-          </div>
-          <div class="pos-grid">
-            <div class="item"><div class="l">数量</div><div class="v">5.4 SOL</div></div>
-            <div class="item"><div class="l">开仓价</div><div class="v">$178.20</div></div>
-            <div class="item"><div class="l">标记价</div><div class="v">$184.32</div></div>
-            <div class="item"><div class="l">保证金</div><div class="v">$320</div></div>
-            <div class="item"><div class="l">强平价</div><div class="v">$152.40</div></div>
-            <div class="item"><div class="l">止损</div><div class="v">$176.00</div></div>
-          </div>
-          <div class="agent-verdict">
-            <span class="vi">✓</span>
-            <div><strong>建议持有。</strong>突破 $178.50 有效，量能配合。距阻力位 $192 仍有 4.4% 空间。如跌破 $178 我会平仓。</div>
-          </div>
-          <div class="pos-actions">
-            <button class="pos-btn">调止损</button>
-            <button class="pos-btn">让 Agent 处理</button>
-            <button class="pos-btn danger">平仓</button>
-          </div>
-        </div>
-
-        <!-- 持仓 2: ARB 多 -->
-        <div class="pos-card long">
-          <div class="pos-head-row">
-            <div class="sym-logo arb">ARB</div>
-            <div class="pos-name">ARB/USDT</div>
-            <span class="side-badge long">多</span>
-            <span class="lev-badge">5×</span>
-            <div class="pos-pnl">
-              <div class="pct down">−3.9%</div>
-              <div class="amt">−$148.20</div>
-            </div>
-          </div>
-          <div class="pos-grid">
-            <div class="item"><div class="l">数量</div><div class="v">2,000 ARB</div></div>
-            <div class="item"><div class="l">开仓价</div><div class="v">$0.7580</div></div>
-            <div class="item"><div class="l">标记价</div><div class="v">$0.7280</div></div>
-            <div class="item"><div class="l">保证金</div><div class="v">$303</div></div>
-            <div class="item"><div class="l">强平价</div><div class="v">$0.620</div></div>
-            <div class="item"><div class="l">止损</div><div class="v">未设</div></div>
-          </div>
-          <div class="agent-verdict bear">
-            <span class="vi">!</span>
-            <div><strong>建议止损。</strong>L2 板块整体破位（OP、MATIC 同跌），无反转信号。继续持有会扩大亏损至强平区间。</div>
-          </div>
-          <div class="pos-actions">
-            <button class="pos-btn">调止损</button>
-            <button class="pos-btn primary">让 Agent 处理</button>
-            <button class="pos-btn danger">立即平仓</button>
-          </div>
-        </div>
-
-        <!-- 持仓 3: ETH 多 -->
-        <div class="pos-card long">
-          <div class="pos-head-row">
-            <div class="sym-logo eth">Ξ</div>
-            <div class="pos-name">ETH/USDT</div>
-            <span class="side-badge long">多</span>
-            <span class="lev-badge">2×</span>
-            <div class="pos-pnl">
-              <div class="pct up">+1.2%</div>
-              <div class="amt">+$24.50</div>
-            </div>
-          </div>
-          <div class="pos-grid">
-            <div class="item"><div class="l">数量</div><div class="v">0.5 ETH</div></div>
-            <div class="item"><div class="l">开仓价</div><div class="v">$4,080</div></div>
-            <div class="item"><div class="l">标记价</div><div class="v">$4,128</div></div>
-            <div class="item"><div class="l">保证金</div><div class="v">$1,020</div></div>
-            <div class="item"><div class="l">强平价</div><div class="v">$2,080</div></div>
-            <div class="item"><div class="l">止盈</div><div class="v">$4,250</div></div>
-          </div>
-          <div class="agent-verdict">
-            <span class="vi">✓</span>
-            <div><strong>建议持有。</strong>ETF 增量利好（参见 News），目标 $4,250 仍可期。如 SEC 公告兑现可考虑追加 0.2 ETH。</div>
-          </div>
-          <div class="pos-actions">
-            <button class="pos-btn">调止损</button>
-            <button class="pos-btn">让 Agent 处理</button>
-            <button class="pos-btn danger">平仓</button>
-          </div>
-        </div>
-
-        <!-- Agent 操作日志 -->
-        <div class="agent-log">
-          <div class="lh">
-            <svg class="ico" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 013 3v6a3 3 0 11-6 0V5a3 3 0 013-3z"/></svg>
-            Agent 操作日志
-          </div>
-          <div class="log-item">
-            <span class="t">14:25</span>
-            <span class="ld">为 <strong>SOL</strong> 设置浮动止损 → $176</span>
-            <span class="tag auto">自动</span>
-          </div>
-          <div class="log-item">
-            <span class="t">14:18</span>
-            <span class="ld">建议：<strong>ARB</strong> 建议止损（L2 集群破位）</span>
-            <span class="tag adv">建议</span>
-          </div>
-          <div class="log-item">
-            <span class="t">13:50</span>
-            <span class="ld">移除 <strong>ARB</strong> 加仓提醒</span>
-            <span class="tag auto">自动</span>
-          </div>
-          <div class="log-item">
-            <span class="t">12:30</span>
-            <span class="ld">建议止盈 <strong>WIF</strong> 50% — 已采纳，落袋 +$420</span>
-            <span class="tag adv">建议</span>
-          </div>
-          <div class="log-item">
-            <span class="t">11:05</span>
-            <span class="ld">检测到 <strong>ETH</strong> ETF 公告，提示加仓机会</span>
-            <span class="tag adv">建议</span>
-          </div>
-        </div>
-
       </div>
     </div>
 
-    <!-- BOTTOM NAV — 自选 + 5 个心智角度 -->
+    <!-- BOTTOM NAV — 个人 / AI 情报 / 个人交易 三段式 -->
     <div class="tabbar">
-      <div class="tab active" data-tab="fav">
+      <div class="tab" data-tab="fav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 22l-6-4.5L6 22l1.5-8.5L2 9h7z"/></svg>
         <span>自选</span>
       </div>
-      <div class="tab" data-tab="feed">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-        <span>异动</span>
+      <div class="tab active" data-tab="intel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>情报</span>
       </div>
-      <div class="tab" data-tab="pulse">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
-        <span>联动</span>
-      </div>
-      <div class="tab" data-tab="sectors">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-7"/><path d="M21 3v6h-6"/></svg>
-        <span>轮动</span>
-      </div>
-      <div class="tab" data-tab="watchlist">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5 0 8-3.2 8-7.2 0-2.5-1.5-4.5-3-6.3-1.2-1.5-1-3.5-1-5.5-2 1.5-4.5 3-6.5 5.8C8 10.4 7 12.4 7 14.8c0 4 2 7.2 5 7.2z"/></svg>
-        <span>舆情</span>
-      </div>
-      <div class="tab" data-tab="alerts">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>
-        <span>资讯</span>
+      <div class="tab" data-tab="me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+        </svg>
+        <span>我的</span>
       </div>
     </div>
   </div>
 
-  <div class="hint">底部 tab 切换 · 卡片点开看详情 · 右上角进仓位 · 右下角呼出 Agent · 详情底部"去交易"打开交易页</div>
+  <div class="hint">情报顶部新增"距上次"摘要 + 异动顶部新增"AI 焦点"卡 · 自选页顶部 toggle 自选/持仓</div>
 
   <!-- ============================================================
        Market Flow 改造说明
@@ -4352,6 +6515,20 @@
     });
   });
 
+  // sub-tab 切换（scope 到所属 screen，避免不同页 subtab 命名冲突）
+  document.querySelectorAll('.subtab').forEach(stab => {
+    stab.addEventListener('click', () => {
+      const target = stab.dataset.subtab;
+      const parent = stab.closest('.screen');
+      if (!parent) return;
+      parent.querySelectorAll('.subtab').forEach(t => t.classList.remove('active'));
+      stab.classList.add('active');
+      parent.querySelectorAll('.subscreen').forEach(s => {
+        s.classList.toggle('active', s.dataset.subscreen === target);
+      });
+    });
+  });
+
   // switch toggles
   document.querySelectorAll('.switch').forEach(sw => {
     sw.addEventListener('click', () => sw.classList.toggle('on'));
@@ -4395,24 +6572,34 @@
     showFloating();
   }
 
-  // Trading page
-  function openTrade() {
+  // K 线页（chartPage）
+  function openChart() {
+    document.getElementById('chartPage').classList.add('open');
+    hideFloating();
+  }
+  function closeChart() {
+    document.getElementById('chartPage').classList.remove('open');
+    showFloating();
+  }
+
+  // 交易执行页（tradePage）— 接受 side: 'buy' 或 'sell'
+  function openTrade(side) {
     document.getElementById('tradePage').classList.add('open');
     hideFloating();
+    if (side) {
+      const tab = document.querySelector('.bs-tabs .bs-tab.' + side);
+      if (tab) toggleBS(tab, side);
+    }
   }
   function closeTrade() {
     document.getElementById('tradePage').classList.remove('open');
     showFloating();
   }
 
-  // 仓位页
+  // 仓位 — 已合并到「我的」页顶部，点击切到我的 tab
   function openPositions() {
-    document.getElementById('posPage').classList.add('open');
-    hideFloating();
-  }
-  function closePositions() {
-    document.getElementById('posPage').classList.remove('open');
-    showFloating();
+    const tab = document.querySelector('.tab[data-tab="me"]');
+    if (tab) tab.click();
   }
 
   function hideFloating() {
@@ -4432,15 +6619,68 @@
     });
   });
 
-  // Buy/Sell toggle
+  // Buy/Sell toggle — 兼容 .bs-btn（新）和 .bs-tab（老）
   function toggleBS(el, side) {
-    el.parentElement.querySelectorAll('.bs-tab').forEach(t => t.classList.remove('active','buy','sell'));
+    const parent = el.parentElement;
+    parent.querySelectorAll('.bs-btn, .bs-tab').forEach(t => t.classList.remove('active','buy','sell'));
     el.classList.add('active', side);
     const submit = document.getElementById('tradeSubmit');
-    submit.classList.remove('buy','sell');
-    submit.classList.add(side);
-    submit.textContent = side === 'buy' ? '买入 SOL / USDT' : '卖出 SOL / USDT';
+    if (submit) {
+      submit.classList.remove('buy','sell');
+      submit.classList.add(side);
+      submit.textContent = side === 'buy' ? '买入 SOL' : '卖出 SOL';
+    }
+    // 同步页头标题
+    const title = document.getElementById('tradeTitle');
+    if (title) title.textContent = side === 'buy' ? '买入' : '卖出';
   }
+
+  // 钻石滑块（百分比快选）
+  document.querySelectorAll('.diamond-slider').forEach(slider => {
+    slider.querySelectorAll('.diamond').forEach(d => {
+      d.addEventListener('click', () => {
+        // 激活到当前节点的所有钻石（含自己）
+        const diamonds = slider.querySelectorAll('.diamond');
+        let reached = false;
+        diamonds.forEach(x => {
+          if (!reached) x.classList.add('active');
+          else x.classList.remove('active');
+          if (x === d) reached = true;
+        });
+      });
+    });
+  });
+
+  // 时间周期 / 指标 / 周期范围 / OB tabs / 模式 tabs / OB 子 tabs / trade bottom tabs
+  // K 线页 委托订单 / 最新成交 tab 切换
+  document.querySelectorAll('.ob-tab-row .otb').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.obtab;
+      const parent = tab.parentElement.parentElement; // .trade-body
+      parent.querySelectorAll('.ob-tab-row .otb').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      parent.querySelectorAll('.ob-panel').forEach(p => {
+        p.classList.toggle('active', p.dataset.obpanel === target);
+      });
+    });
+  });
+
+  ['.tf-bar', '.trade-bottom-tabs'].forEach(sel => {
+    document.querySelectorAll(sel).forEach(group => {
+      group.querySelectorAll(':scope > span, :scope > .tf-tab, :scope > .tbt').forEach(item => {
+        // 跳过非 tab 元素
+        if (item.classList.contains('ind-more') || item.classList.contains('cnt') || item.classList.contains('tf-tools')) return;
+        item.addEventListener('click', () => {
+          group.querySelectorAll(':scope > span, :scope > .tf-tab, :scope > .tbt').forEach(x => {
+            if (!x.classList.contains('ind-more') && !x.classList.contains('tf-tools')) {
+              x.classList.remove('active');
+            }
+          });
+          item.classList.add('active');
+        });
+      });
+    });
+  });
 
   // Order type chips
   document.querySelectorAll('.order-type-row').forEach(group => {
